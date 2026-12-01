@@ -1691,10 +1691,9 @@
 <div id="login-modal" class="login-overlay">
     <div class="login-box">
         <h3><i class="fas fa-lock" style="color:var(--rojo)"></i> Acceso Restringido</h3>
-        <p style="color:#888; font-size:0.9em; margin-bottom:15px;">Ingresa tu correo y contraseña de administrador</p>
-        <div id="login-error" class="login-error">Correo o contraseña incorrectos</div>
-        <input type="email" id="login-email" placeholder="Correo" autocomplete="username" style="margin-bottom:10px;" onkeydown="if(event.key==='Enter')document.getElementById('login-pass').focus()">
-        <input type="password" id="login-pass" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')verificarPassword()">
+        <p style="color:#888; font-size:0.9em; margin-bottom:15px;">Ingresa la contrasena para administrar noticias</p>
+        <div id="login-error" class="login-error">Contrasena incorrecta</div>
+        <input type="password" id="login-pass" placeholder="Contrasena" onkeydown="if(event.key==='Enter')verificarPassword()">
         <button class="btn-login" onclick="verificarPassword()">INGRESAR</button>
         <button class="btn-login-cancel" onclick="cerrarLoginModal()">Cancelar</button>
     </div>
@@ -2432,20 +2431,10 @@
     var dbErrorMsg = '';
 
     function supabaseFetch(method, path, body, callback) {
-        // Las escrituras necesitan la sesion de admin; si el token esta por vencer se renueva antes.
-        if (method !== 'GET' && adminSessionPorVencer()) {
-            refrescarSesionAdmin(function() { supabaseFetchCore(method, path, body, callback); });
-            return;
-        }
-        supabaseFetchCore(method, path, body, callback);
-    }
-
-    function supabaseFetchCore(method, path, body, callback) {
         var url = SUPABASE_URL + '/rest/v1' + path;
-        var token = (adminSession && adminSession.access_token) ? adminSession.access_token : SUPABASE_ANON_KEY;
         var headers = {
             'apikey': SUPABASE_ANON_KEY,
-            'Authorization': 'Bearer ' + token,
+            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
             'Content-Type': 'application/json',
             'Prefer': method === 'POST' ? 'return=representation' : 'return=representation'
         };
@@ -2629,62 +2618,11 @@
 
     // ====== SISTEMA DE NOTICIAS ======
     var STORAGE_KEY = 'mlr_noticias_v1';
+    var ADMIN_PASS = 'mlr2026';
     var ADMIN_SESSION_KEY = 'mlr_admin_session';
 
-    // Sesion de administrador (Supabase Auth). Ya no hay contraseña escrita en el codigo.
-    var adminSession = null;
-    try { adminSession = JSON.parse(sessionStorage.getItem(ADMIN_SESSION_KEY) || 'null'); } catch (e) { adminSession = null; }
-
     function isAdminMode() {
-        return !!(adminSession && adminSession.access_token && adminSession.refresh_token);
-    }
-
-    function guardarSesionAdmin(data) {
-        adminSession = {
-            access_token: data.access_token,
-            refresh_token: data.refresh_token,
-            expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600)
-        };
-        try { sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(adminSession)); } catch (e) {}
-    }
-
-    function limpiarSesionAdmin() {
-        adminSession = null;
-        try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
-    }
-
-    function adminSessionPorVencer() {
-        return isAdminMode() && (adminSession.expires_at - 60) < Math.floor(Date.now() / 1000);
-    }
-
-    function authRequest(path, payload, callback) {
-        var xhr = new XMLHttpRequest();
-        xhr.open('POST', SUPABASE_URL + '/auth/v1' + path, true);
-        xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
-        xhr.setRequestHeader('Content-Type', 'application/json');
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== 4) return;
-            var data = null;
-            try { data = JSON.parse(xhr.responseText); } catch (e) {}
-            if (xhr.status >= 200 && xhr.status < 300 && data) callback(null, data);
-            else callback((data && (data.msg || data.error_description)) || ('HTTP ' + xhr.status), null);
-        };
-        xhr.onerror = function() { callback('Error de red', null); };
-        xhr.send(JSON.stringify(payload));
-    }
-
-    function refrescarSesionAdmin(done) {
-        if (!isAdminMode()) { done(); return; }
-        authRequest('/token?grant_type=refresh_token', { refresh_token: adminSession.refresh_token }, function(err, data) {
-            if (err) {
-                // Sesion invalida o vencida: se cierra y se vuelve a modo visitante
-                limpiarSesionAdmin();
-                actualizarUIAdmin();
-            } else {
-                guardarSesionAdmin(data);
-            }
-            done();
-        });
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
     }
 
     function actualizarUIAdmin() {
@@ -2706,7 +2644,7 @@
         document.getElementById('login-modal').classList.add('active');
         document.getElementById('login-pass').value = '';
         document.getElementById('login-error').classList.remove('active');
-        setTimeout(function() { document.getElementById('login-email').focus(); }, 100);
+        setTimeout(function() { document.getElementById('login-pass').focus(); }, 100);
     }
 
     function cerrarLoginModal() {
@@ -2714,29 +2652,21 @@
     }
 
     function verificarPassword() {
-        var email = document.getElementById('login-email').value.trim();
-        var pass = document.getElementById('login-pass').value;
-        var errorBox = document.getElementById('login-error');
-        errorBox.classList.remove('active');
-        if (!email || !pass) { errorBox.classList.add('active'); return; }
-        authRequest('/token?grant_type=password', { email: email, password: pass }, function(err, data) {
-            if (err || !data.access_token) {
-                errorBox.classList.add('active');
-                document.getElementById('login-pass').value = '';
-                document.getElementById('login-pass').focus();
-                return;
-            }
-            guardarSesionAdmin(data);
-            document.getElementById('login-pass').value = '';
+        var input = document.getElementById('login-pass').value.trim();
+        if (input === ADMIN_PASS) {
+            sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
             cerrarLoginModal();
             actualizarUIAdmin();
             toggleAdminPanel();
-            if (typeof renderNoticias === 'function') renderNoticias();
-        });
+        } else {
+            document.getElementById('login-error').classList.add('active');
+            document.getElementById('login-pass').value = '';
+            document.getElementById('login-pass').focus();
+        }
     }
 
     function logoutAdmin() {
-        limpiarSesionAdmin();
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
         cancelarEdicion();
         actualizarUIAdmin();
     }
@@ -2974,11 +2904,6 @@
         });
     }
 
-    function fotoSegura(url) {
-        var u = String(url || '').trim();
-        return (/^https:\/\//i.test(u) || /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(u)) ? u : '';
-    }
-
     function escapeHtml(text) {
         var div = document.createElement('div');
         div.textContent = text;
@@ -3095,7 +3020,7 @@
                 var html = '';
                 delCat.forEach(function(n) {
                     var imgHtml = n.foto
-                        ? '<img src="' + escapeHtml(fotoSegura(n.foto)) + '" class="noticia-img" alt="' + escapeHtml(n.titulo) + '">'
+                        ? '<img src="' + n.foto + '" class="noticia-img" alt="' + escapeHtml(n.titulo) + '">'
                         : '<div style="width:100%;height:160px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;color:#555;border-bottom:1px solid #333;"><i class="fas fa-image" style="font-size:48px;"></i></div>';
                     var actionsHtml = admin 
                         ? '<div class="noticia-actions"><button onclick="editarNoticia(\'' + n.id + '\')"><i class="fas fa-edit"></i> Editar</button><button class="btn-eliminar" onclick="eliminarNoticia(\'' + n.id + '\')"><i class="fas fa-trash"></i> Eliminar</button></div>'
@@ -3147,7 +3072,7 @@
                 dbOnline = ok;
                 dbErrorMsg = msg;
                 mostrarEstadoDB();
-                if (ok && isAdminMode()) {
+                if (ok) {
                     // Migrar noticias antiguas del navegador a la nube para que existan en todos los dispositivos
                     migrarNoticiasLocales(function(nMigradas) {
                         if (nMigradas > 0) console.log('Migradas ' + nMigradas + ' noticias locales a Supabase');
