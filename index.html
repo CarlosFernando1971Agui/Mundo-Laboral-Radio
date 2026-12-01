@@ -7,8 +7,29 @@
     <meta name="theme-color" content="#0d0d11"/>
     <meta property="og:title" content="Mundo Laboral Radio | Vallegrande"/>
     <meta property="og:description" content="Escucha la radio en vivo, conoce las noticias y participa de nuestra comunidad."/>
+    <meta property="og:image" content="https://carlosfernando1971agui.github.io/Mundo-Laboral-Radio/logo.jpg"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+    <meta name="apple-mobile-web-app-title" content="ML Radio"/>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "RadioStation",
+        "name": "Mundo Laboral Radio",
+        "slogan": "De Vallegrande al Mundo",
+        "url": "https://carlosfernando1971agui.github.io/Mundo-Laboral-Radio/",
+        "logo": "https://carlosfernando1971agui.github.io/Mundo-Laboral-Radio/logo.jpg",
+        "areaServed": "Vallegrande, Santa Cruz, Bolivia",
+        "sameAs": [
+            "https://facebook.com/MundoLaboralRadio",
+            "https://www.youtube.com/@mundolaboralradio",
+            "https://www.tiktok.com/@carlosfer_1971",
+            "https://www.instagram.com/carlosfernandoaguilare/"
+        ]
+    }
+    </script>
     <title>Mundo Laboral Radio | Vallegrande 2026</title>
-    <!-- VERSION MOBILE FIX V8 -->
+    <!-- VERSION FIX V9 - revision: bugs criticos corregidos + mejoras -->
     <link rel="icon" type="image/jpeg" href="logo.jpg"/>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
     <style>
@@ -375,6 +396,24 @@
         input, textarea { width: 100%; padding: 15px; margin: 10px 0; background: #000; color: #fff; border: 1px solid #444; border-radius: 8px; box-sizing: border-box; }
 
         .float-wa { position: fixed; bottom: 30px; right: 30px; background: #25D366; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); z-index: 1000; text-decoration: none; }
+
+        /* ===== TOAST ===== */
+        .toast-mlr { position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1a1a24; color: #fff; border: 1px solid var(--rojo); padding: 12px 22px; border-radius: 10px; z-index: 4000; opacity: 0; pointer-events: none; transition: all 0.3s ease; max-width: 88vw; text-align: center; font-size: 0.9em; box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
+        .toast-mlr.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ===== MINI REPRODUCTOR ===== */
+        .mini-player { position: fixed; left: 15px; bottom: 30px; z-index: 1500; display: flex; align-items: center; gap: 10px; background: rgba(20,20,28,0.96); border: 1px solid var(--rojo); border-radius: 50px; padding: 8px 14px 8px 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.6); backdrop-filter: blur(8px); max-width: calc(100vw - 100px); }
+        .mini-player img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--rojo); flex-shrink: 0; }
+        .mini-info { min-width: 0; max-width: 170px; }
+        .mini-title { color: #fff; font-size: 0.8em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mini-artist { color: #888; font-size: 0.7em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mini-player button { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--rojo); color: #fff; cursor: pointer; font-size: 13px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .mini-player button.mini-expand { background: #222; border: 1px solid #444; }
+        @media (max-width: 700px) {
+            .mini-player { left: 10px; bottom: 76px; padding: 6px 10px 6px 6px; gap: 7px; }
+            .mini-player img { width: 34px; height: 34px; }
+            .mini-info { max-width: 110px; }
+        }
         footer { background: #000; padding: 20px; text-align: center; border-top: 2px solid var(--rojo); margin-top: 20px; font-weight: bold; }
 
         @media (max-width: 1100px) { .banner-side { display: none; } }
@@ -795,20 +834,6 @@
     
 
         
-            .radio-viz-area { padding: 10px 12px 3px; }
-            #radio-visualizer { height: 65px; }
-            .radio-song-info { padding: 3px 15px 5px; font-size: 0.7em; }
-            .radio-meta-bar { padding: 4px 12px; font-size: 0.6em; }
-            .radio-bottom-controls { padding: 8px 10px 10px; gap: 8px; }
-            .radio-ctrl-btn { width: 28px; height: 28px; font-size: 10px; }
-            .radio-ctrl-btn.main-play { width: 32px; height: 32px; font-size: 12px; }
-            .radio-knob { width: 36px; height: 36px; }
-            .radio-knob::after { height: 8px; top: 5px; }
-            .radio-time-display { font-size: 0.65em; }
-            .radio-side-panel { padding: 10px 6px; border-radius: 6px; }
-            .radio-vol-v-track { height: 45px; }
-        }
-
         /* ===== REPRODUCTOR RADIO MODERNO ===== */
         .radio-modern-wrap {
             display: flex;
@@ -1136,7 +1161,7 @@
         .vol-track::after {
             content: '';
             position: absolute;
-            right: calc(20% - 6px);
+            right: calc(var(--thumb-pos, 20%) - 6px);
             top: 50%;
             transform: translateY(-50%);
             width: 12px;
@@ -1257,13 +1282,13 @@
                         <img src="https://raw.githubusercontent.com/CarlosFernando1971Agui/Mundo-Laboral-Radio/main/radio.jpg" alt="Fondo radio">
                     </div>
                     <div class="radio-modern-controls">
-                        <button class="ctrl-icon" onclick="radioVolDown()" title="Bajar volumen"><i class="fas fa-volume-down"></i></button>
+                        <button class="ctrl-icon" onclick="radioVolDown()" title="Bajar volumen" aria-label="Bajar volumen"><i class="fas fa-volume-down"></i></button>
 
-                        <button class="ctrl-play" id="radio-play-btn" onclick="toggleRadio()">
+                        <button class="ctrl-play" id="radio-play-btn" onclick="toggleRadio()" aria-label="Reproducir o pausar la radio">
                             <i id="radio-play-icon" class="fas fa-play"></i>
                         </button>
 
-                        <button class="ctrl-icon" onclick="radioVolUp()" title="Subir volumen"><i class="fas fa-volume-up"></i></button>
+                        <button class="ctrl-icon" onclick="radioVolUp()" title="Subir volumen" aria-label="Subir volumen"><i class="fas fa-volume-up"></i></button>
                     </div>
 
                     <div class="radio-volume-row">
@@ -1686,6 +1711,16 @@
     </aside>
 </div>
 
+<div id="mini-player" class="mini-player" style="display:none;" role="region" aria-label="Reproductor en miniatura">
+    <img id="mini-cover" src="logo.jpg" alt="Mundo Laboral Radio">
+    <div class="mini-info">
+        <div class="mini-title" id="mini-title">Mundo Laboral Radio</div>
+        <div class="mini-artist" id="mini-artist">Sonando en vivo</div>
+    </div>
+    <button onclick="toggleRadio()" aria-label="Reproducir o pausar"><i id="mini-play-icon" class="fas fa-play"></i></button>
+    <button class="mini-expand" onclick="ir('inicio')" aria-label="Abrir reproductor completo"><i class="fas fa-chevron-up"></i></button>
+</div>
+
 <a href="https://wa.me/59168785216" target="_blank" rel="noopener noreferrer" class="float-wa"><i class="fab fa-whatsapp"></i></a>
 
 <div id="login-modal" class="login-overlay">
@@ -1721,8 +1756,8 @@
     var CUMBIAS_PLAYLIST_ID = 'PLhNUar8noPOk5ynkt0m76cgv9F_xvDeNb';
     var NOTIVIDEOS_PLAYLIST_ID = 'PLLL35vAuI4q8';
     var CHANNEL_ID = 'UCUJY-xgeGJokDh-5Ho_Wb9A';
-    var UPLOADS_PLAYLIST_ID = 'UUUJY-xgeGJokDh-5Ho_Wb9A';
-    var STREAMS_PLAYLIST_ID = 'UULVUJY-xgeGJokDh-5Ho_Wb9A';
+    // SEGURIDAD: restrinje esta key en Google Cloud Console (APIs y servicios > Credenciales >
+    // Restricciones de aplicacion > Sitios web) indicando el dominio donde se publica esta pagina.
     var API_KEY = 'AIzaSyD93mpAa7LzQRNUEaW9fuYy6sLnuwl6LJY';
 
     // Arrays de videos
@@ -1759,7 +1794,9 @@
     var playlistVideos = [];
     var currentPlaylistIndex = 0;
 
-    function onYouTubeIframeAPIReady() {
+    // Asignacion inmediata a window: evita la condicion de carrera si el script
+    // de la API de YouTube termina de cargar antes que este bloque.
+    window.onYouTubeIframeAPIReady = function() {
         ytApiReady = true;
         initPlayerClasico();
         initPlayerMixes();
@@ -1768,9 +1805,9 @@
         initPlayerCumbias();
         initPlayerNotivideos();
         initPlayerLive();
-    }
+    };
 
-    function initPlayerGeneric(id, containerId, firstId, onReadyFn, onStateFn, onErrorFn) {
+    function initPlayerGeneric(containerId, onReadyFn, onStateFn, onErrorFn) {
         if (!document.getElementById(containerId)) return null;
         var ev = { onReady: onReadyFn, onStateChange: onStateFn };
         if (onErrorFn) ev.onError = onErrorFn;
@@ -1782,28 +1819,23 @@
     }
 
     function initPlayerClasico() {
-        var firstId = clasicosVideos.length > 0 ? clasicosVideos[0].id : '';
-        playerClasico = initPlayerGeneric('clasico', 'player-clasico', firstId, onPlayerClasicoReady, onPlayerClasicoStateChange, onPlayerClasicoError);
+        playerClasico = initPlayerGeneric('player-clasico', onPlayerClasicoReady, onPlayerClasicoStateChange, onPlayerClasicoError);
     }
     function onPlayerClasicoError(e){ handlePlayerError(e, 'clasico', playerClasicoNext); }
     function initPlayerMixes() {
-        var firstId = mixesVideos.length > 0 ? mixesVideos[0].id : '';
-        playerMixes = initPlayerGeneric('mixes', 'player-mixes', firstId, onPlayerMixesReady, onPlayerMixesStateChange, onPlayerMixesError);
+        playerMixes = initPlayerGeneric('player-mixes', onPlayerMixesReady, onPlayerMixesStateChange, onPlayerMixesError);
     }
     function onPlayerMixesError(e){ handlePlayerError(e, 'mixes', playerMixesNext); }
     function initPlayerVariado() {
-        var firstId = variadoVideos.length > 0 ? variadoVideos[0].id : '';
-        playerVariado = initPlayerGeneric('variado', 'player-variado', firstId, onPlayerVariadoReady, onPlayerVariadoStateChange, onPlayerVariadoError);
+        playerVariado = initPlayerGeneric('player-variado', onPlayerVariadoReady, onPlayerVariadoStateChange, onPlayerVariadoError);
     }
     function onPlayerVariadoError(e){ handlePlayerError(e, 'variado', playerVariadoNext); }
     function initPlayerRock() {
-        var firstId = rockVideos.length > 0 ? rockVideos[0].id : '';
-        playerRock = initPlayerGeneric('rock', 'player-rock', firstId, onPlayerRockReady, onPlayerRockStateChange, onPlayerRockError);
+        playerRock = initPlayerGeneric('player-rock', onPlayerRockReady, onPlayerRockStateChange, onPlayerRockError);
     }
     function onPlayerRockError(e){ handlePlayerError(e, 'rock', playerRockNext); }
     function initPlayerCumbias() {
-        var firstId = cumbiasVideos.length > 0 ? cumbiasVideos[0].id : '';
-        playerCumbias = initPlayerGeneric('cumbias', 'player-cumbias', firstId, onPlayerCumbiasReady, onPlayerCumbiasStateChange, onPlayerCumbiasError);
+        playerCumbias = initPlayerGeneric('player-cumbias', onPlayerCumbiasReady, onPlayerCumbiasStateChange, onPlayerCumbiasError);
     }
     function onPlayerCumbiasError(e){ handlePlayerError(e, 'cumbias', playerCumbiasNext); }
     function initPlayerLive() {
@@ -1818,18 +1850,18 @@
         playerLive = new YT.Player('player-live', {
             height: '100%', width: '100%', videoId: '',
             playerVars: { controls: 0, modestbranding: 1, rel: 0, disablekb: 1, fs: 1, iv_load_policy: 3, autoplay: 0, showinfo: 0 },
-            events: { onReady: onPlayerLiveReady, onStateChange: onPlayerLiveStateChange }
+            events: { onReady: onPlayerLiveReady, onStateChange: onPlayerLiveStateChange, onError: onPlayerLiveError }
         });
     }
+    function onPlayerLiveError(e){ handlePlayerError(e, 'playlist', playerLiveNext); }
 
     function initPlayerNotivideos() {
-        var firstId = notivideosVideos.length > 0 ? notivideosVideos[0].id : '';
-        if (!firstId) {
+        if (notivideosVideos.length === 0) {
             // Si no hay videos aun, mostrar mensaje en el reproductor
             var container = document.getElementById('player-notivideos');
             if (container) container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#888;"><i class="fas fa-film" style="font-size:48px;margin-right:15px;"></i><span>Selecciona un video de la lista</span></div>';
         }
-        playerNotivideos = initPlayerGeneric('notivideos', 'player-notivideos', firstId, onPlayerNotivideosReady, onPlayerNotivideosStateChange, onPlayerNotivideosError);
+        playerNotivideos = initPlayerGeneric('player-notivideos', onPlayerNotivideosReady, onPlayerNotivideosStateChange, onPlayerNotivideosError);
     }
     function onPlayerNotivideosError(e){ handlePlayerError(e, 'notivideos', playerNotivideosNext); }
     function onPlayerNotivideosReady(e){ updateNotivideosTitle(); }
@@ -1920,15 +1952,15 @@
     }
 
     // Progress functions
-    function startClasicoProgress() { startProgress('clasico', playerClasico, clasicoProgressInterval); }
+    function startClasicoProgress() { clasicoProgressInterval = startProgress('clasico', playerClasico, clasicoProgressInterval); }
     function stopClasicoProgress() { clasicoProgressInterval = stopProgress(clasicoProgressInterval); }
-    function startMixesProgress() { startProgress('mixes', playerMixes, mixesProgressInterval); }
+    function startMixesProgress() { mixesProgressInterval = startProgress('mixes', playerMixes, mixesProgressInterval); }
     function stopMixesProgress() { mixesProgressInterval = stopProgress(mixesProgressInterval); }
-    function startVariadoProgress() { startProgress('variado', playerVariado, variadoProgressInterval); }
+    function startVariadoProgress() { variadoProgressInterval = startProgress('variado', playerVariado, variadoProgressInterval); }
     function stopVariadoProgress() { variadoProgressInterval = stopProgress(variadoProgressInterval); }
-    function startRockProgress() { startProgress('rock', playerRock, rockProgressInterval); }
+    function startRockProgress() { rockProgressInterval = startProgress('rock', playerRock, rockProgressInterval); }
     function stopRockProgress() { rockProgressInterval = stopProgress(rockProgressInterval); }
-    function startCumbiasProgress() { startProgress('cumbias', playerCumbias, cumbiasProgressInterval); }
+    function startCumbiasProgress() { cumbiasProgressInterval = startProgress('cumbias', playerCumbias, cumbiasProgressInterval); }
     function stopCumbiasProgress() { cumbiasProgressInterval = stopProgress(cumbiasProgressInterval); }
 
     function startProgress(prefix, player, interval) {
@@ -2051,7 +2083,6 @@
             if (pageToken) url += '&pageToken=' + encodeURIComponent(pageToken);
             var xhr = new XMLHttpRequest();
             xhr.open('GET', url, true);
-            xhr.setRequestHeader('Cache-Control', 'no-cache');
             xhr.timeout = 15000;
             xhr.onreadystatechange = function() {
                 if (xhr.readyState === 4) {
@@ -2118,7 +2149,8 @@
     }
 
     function renderPlaylistGrid(videos, prefix, currentIndex) {
-        var container = document.getElementById(prefix + '-playlist-items');
+        var containerId = (prefix === 'playlist') ? 'playlist-items' : (prefix + '-playlist-items');
+        var container = document.getElementById(containerId);
         if (!container) {
             console.error('[renderPlaylistGrid] Container NO ENCONTRADO para prefix="' + prefix + '", buscando ID="' + prefix + '-playlist-items"');
             return;
@@ -2278,13 +2310,11 @@
 
     function fetchStreamsWithAPI(apiKey) {
         playlistVideos = [];
-        var unavailableCount = 0;
         function fetchSearchPage(pageToken) {
             var url = 'https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=' + encodeURIComponent(CHANNEL_ID) + '&eventType=completed&type=video&maxResults=50&order=date&key=' + encodeURIComponent(apiKey);
             if (pageToken) url += '&pageToken=' + encodeURIComponent(pageToken);
             var xhr = new XMLHttpRequest();
             xhr.open('GET', url, true);
-            xhr.setRequestHeader('Cache-Control', 'no-cache');
             xhr.timeout = 15000;
             xhr.onreadystatechange = function() {
                 if (xhr.readyState === 4) {
@@ -2340,72 +2370,6 @@
             xhr.send();
         }
         fetchSearchPage(null);
-    }
-
-    function fetchPlaylistItems(apiKey, playlistId) {
-        playlistVideos = [];
-        function fetchPage(pageToken) {
-            var url = 'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=' + encodeURIComponent(playlistId) + '&key=' + encodeURIComponent(apiKey);
-            if (pageToken) url += '&pageToken=' + encodeURIComponent(pageToken);
-            var xhr2 = new XMLHttpRequest();
-            xhr2.open('GET', url, true);
-            xhr2.setRequestHeader('Cache-Control', 'no-cache');
-            xhr2.timeout = 15000;
-            xhr2.onreadystatechange = function() {
-                if (xhr2.readyState === 4) {
-                    if (xhr2.status === 200) {
-                        try {
-                            var data = JSON.parse(xhr2.responseText);
-                            if (data.error) {
-                                var errMsg = (data.error.message || 'Error de API');
-                                if (errMsg.indexOf('quota') !== -1) errMsg = 'Cuota de API agotada. Intenta mas tarde.';
-                                showPlaylistError(errMsg);
-                                return;
-                            }
-                            if (data.items && Array.isArray(data.items)) {
-                                data.items.forEach(function(item) {
-                                    var s = item.snippet;
-                                    if (s && s.resourceId && s.resourceId.videoId) {
-                                        playlistVideos.push({ id: s.resourceId.videoId, title: s.title || 'Sin titulo', duration: '--:--' });
-                                    }
-                                });
-                            }
-                            if (data.nextPageToken) {
-                                fetchPage(data.nextPageToken);
-                            } else {
-                                if (playlistVideos.length > 0) {
-                                    document.getElementById('playlist-loading').style.display = 'none';
-                                    document.getElementById('playlist-error').style.display = 'none';
-                                    cargarVideoPlaylist(0);
-                                } else {
-                                    showPlaylistError('La playlist no tiene videos publicos o el ID es incorrecto.');
-                                }
-                            }
-                        } catch(e) {
-                            console.error('Error parseando JSON:', e, xhr2.responseText.substring(0, 500));
-                            showPlaylistError('Error al procesar la respuesta del servidor.');
-                        }
-                    } else if (xhr2.status === 403) {
-                        showPlaylistError('API Key invalida o cuota agotada.');
-                    } else if (xhr2.status === 404) {
-                        showPlaylistError('Playlist no encontrada.');
-                    } else if (xhr2.status === 0) {
-                        showPlaylistError('Error de conexion. Revisa tu internet.');
-                    } else {
-                        try {
-                            var errData = JSON.parse(xhr2.responseText);
-                            showPlaylistError(errData.error ? errData.error.message : ('Error HTTP ' + xhr2.status));
-                        } catch(e2) {
-                            showPlaylistError('Error HTTP ' + xhr2.status);
-                        }
-                    }
-                }
-            };
-            xhr2.onerror = function() { showPlaylistError('Error de red. Revisa tu conexion.'); };
-            xhr2.ontimeout = function() { showPlaylistError('Tiempo de espera agotado. Intenta de nuevo.'); };
-            xhr2.send();
-        }
-        fetchPage(null);
     }
 
     function showPlaylistError(msg) {
@@ -2503,6 +2467,23 @@
         document.querySelectorAll('#main-nav button').forEach(function(b) { b.classList.remove('active'); });
         document.getElementById(id).classList.add('active');
         document.getElementById('btn-' + id).classList.add('active');
+        if (typeof sincronizarMiniPlayer === 'function') sincronizarMiniPlayer();
+    }
+
+    // ====== TOAST (reemplazo visual de alert) ======
+    var toastTimer = null;
+    function toast(msg) {
+        var t = document.getElementById('toast-mlr');
+        if (!t) {
+            t = document.createElement('div');
+            t.id = 'toast-mlr';
+            t.className = 'toast-mlr';
+            document.body.appendChild(t);
+        }
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { t.classList.remove('show'); }, 3400);
     }
 
     function cambiarVideo(tipo) {
@@ -2545,7 +2526,7 @@
         if(nombre && msg) {
             window.open('https://wa.me/59168785216?text=Hola soy ' + nombre + ', ' + encodeURIComponent(msg), '_blank');
         } else {
-            alert("Por favor completa tu nombre y mensaje.");
+            toast("Por favor completa tu nombre y mensaje.");
         }
     }
 
@@ -2618,8 +2599,18 @@
 
     // ====== SISTEMA DE NOTICIAS ======
     var STORAGE_KEY = 'mlr_noticias_v1';
-    var ADMIN_PASS = 'mlr2026';
+    // SEGURIDAD: contrasena guardada como hash SHA-256 (no en texto plano).
+    // Para cambiarla, calcula SHA-256 de la nueva contrasena y reemplaza el valor:
+    // https://www.xorbin.com/tools/sha256-hash-calculator
+    var ADMIN_PASS_HASH = '123ddad25532d89b0dda9106dddb18a50befd28f5e6d253b391c41b96a0c8a5c';
     var ADMIN_SESSION_KEY = 'mlr_admin_session';
+
+    function sha256Hex(text) {
+        if (!window.crypto || !crypto.subtle) return Promise.reject(new Error('sin-https'));
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function(buf) {
+            return Array.prototype.map.call(new Uint8Array(buf), function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+        });
+    }
 
     function isAdminMode() {
         return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
@@ -2652,17 +2643,24 @@
     }
 
     function verificarPassword() {
-        var input = document.getElementById('login-pass').value.trim();
-        if (input === ADMIN_PASS) {
-            sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-            cerrarLoginModal();
-            actualizarUIAdmin();
-            toggleAdminPanel();
-        } else {
-            document.getElementById('login-error').classList.add('active');
-            document.getElementById('login-pass').value = '';
-            document.getElementById('login-pass').focus();
-        }
+        var input = document.getElementById('login-pass').value;
+        var errorEl = document.getElementById('login-error');
+        sha256Hex(input).then(function(hash) {
+            if (hash === ADMIN_PASS_HASH) {
+                sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+                cerrarLoginModal();
+                actualizarUIAdmin();
+                toggleAdminPanel();
+            } else {
+                errorEl.textContent = 'Contrasena incorrecta';
+                errorEl.classList.add('active');
+                document.getElementById('login-pass').value = '';
+                document.getElementById('login-pass').focus();
+            }
+        }).catch(function() {
+            errorEl.textContent = 'Se requiere conexion segura (HTTPS) para ingresar';
+            errorEl.classList.add('active');
+        });
     }
 
     function logoutAdmin() {
@@ -2674,15 +2672,32 @@
     function previewFoto(input) {
         var preview = document.getElementById('n-preview');
         var hidden = document.getElementById('n-foto-base64');
-        if (input.files && input.files[0]) {
-            var reader = new FileReader();
-            reader.onload = function(e) {
+        if (!(input.files && input.files[0])) return;
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var img = new Image();
+            img.onload = function() {
+                // Comprimir: max 1280px de ancho, JPEG 82% (evita llenar localStorage/Supabase)
+                var maxW = 1280;
+                var scale = Math.min(1, maxW / img.width);
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                preview.src = dataUrl;
+                preview.style.display = 'block';
+                hidden.value = dataUrl;
+            };
+            img.onerror = function() {
+                // Fallback: guardar original si no se puede procesar
                 preview.src = e.target.result;
                 preview.style.display = 'block';
                 hidden.value = e.target.result;
             };
-            reader.readAsDataURL(input.files[0]);
-        }
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
     }
 
     function toggleAdminPanel() {
@@ -2874,7 +2889,13 @@
     }
 
     // ====== ACCIONES DE NOTICIAS ======
-    function compartirNoticia(red, titulo, id, categoria) {
+    var ultimasNoticias = [];
+    function compartirNoticia(red, id, categoria) {
+        var noticia = null;
+        for (var i = 0; i < ultimasNoticias.length; i++) {
+            if (ultimasNoticias[i].id === id) { noticia = ultimasNoticias[i]; break; }
+        }
+        var titulo = noticia ? noticia.titulo : 'Noticia';
         var cat = categoria || 'vallegrande';
         var url = window.location.href.split('#')[0] + '#noticias-' + cat;
         var texto = encodeURIComponent(titulo + ' - Mundo Laboral Radio');
@@ -2887,9 +2908,9 @@
             link = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
         } else if (red === 'ig') {
             navigator.clipboard.writeText(url).then(function() {
-                alert('Link copiado al portapapeles. Abre Instagram y pegalo en tu historia o chat.');
+                toast('Link copiado al portapapeles. Abre Instagram y pegalo en tu historia o chat.');
             }).catch(function() {
-                alert('No se pudo copiar el link. URL: ' + url);
+                toast('No se pudo copiar el link. URL: ' + url);
             });
             return;
         }
@@ -2912,7 +2933,7 @@
 
     function guardarNoticia() {
         if (!isAdminMode()) {
-            alert('Acceso denegado. Inicia sesion como administrador.');
+            toast('Acceso denegado. Inicia sesion como administrador.');
             return;
         }
         var id = document.getElementById('n-id').value;
@@ -2922,7 +2943,7 @@
         var fotoBase64 = document.getElementById('n-foto-base64').value;
 
         if (!titulo || !contenido) {
-            alert('Por favor completa el titulo y el contenido de la noticia.');
+            toast('Por favor completa el titulo y el contenido de la noticia.');
             return;
         }
 
@@ -2938,16 +2959,16 @@
             if (ok) {
                 cancelarEdicion();
                 renderNoticias();
-                alert('Noticia guardada correctamente.');
+                toast('Noticia guardada correctamente.');
             } else {
-                alert('Error al guardar la noticia.');
+                toast('Error al guardar la noticia.');
             }
         });
     }
 
     function editarNoticia(id) {
         if (!isAdminMode()) {
-            alert('Acceso denegado.');
+            toast('Acceso denegado.');
             return;
         }
         obtenerNoticias(function(noticias) {
@@ -2977,7 +2998,7 @@
 
     function eliminarNoticia(id) {
         if (!isAdminMode()) {
-            alert('Acceso denegado.');
+            toast('Acceso denegado.');
             return;
         }
         if (!confirm('Estas seguro de que quieres eliminar esta noticia? Se eliminara de todos los dispositivos.')) return;
@@ -2987,14 +3008,14 @@
                 if (noticias[i].id === id) { noticia = noticias[i]; break; }
             }
             if (!noticia) {
-                alert('No se encontro la noticia.');
+                toast('No se encontro la noticia.');
                 return;
             }
             eliminarNoticiaDB(noticia, function(ok) {
                 if (ok) {
                     renderNoticias();
                 } else {
-                    alert('Error al eliminar la noticia de la nube. Revisa tu conexion e intenta de nuevo.');
+                    toast('Error al eliminar la noticia de la nube. Revisa tu conexion e intenta de nuevo.');
                 }
             });
         });
@@ -3002,6 +3023,7 @@
 
     function renderNoticias() {
         obtenerNoticias(function(noticias) {
+            ultimasNoticias = noticias || [];
             var categorias = ['vallegrande', 'vallescruceños', 'pais'];
             var admin = isAdminMode();
 
@@ -3026,7 +3048,7 @@
                         ? '<div class="noticia-actions"><button onclick="editarNoticia(\'' + n.id + '\')"><i class="fas fa-edit"></i> Editar</button><button class="btn-eliminar" onclick="eliminarNoticia(\'' + n.id + '\')"><i class="fas fa-trash"></i> Eliminar</button></div>'
                         : '';
                     var editado = (n.fecha_edicion || n.fechaEdicion) ? '<span style="color:#666;margin-left:8px;">(editado)</span>' : '';
-                    var shareHtml = '<div class="noticia-share"><span>Compartir:</span><a href="#" class="share-wa" onclick="compartirNoticia(\'wa\',\'' + escapeHtml(n.titulo) + '\',\'' + n.id + '\',\'' + cat + '\');return false;" title="WhatsApp"><i class="fab fa-whatsapp"></i></a><a href="#" class="share-tg" onclick="compartirNoticia(\'tg\',\'' + escapeHtml(n.titulo) + '\',\'' + n.id + '\',\'' + cat + '\');return false;" title="Telegram"><i class="fab fa-telegram-plane"></i></a><a href="#" class="share-fb" onclick="compartirNoticia(\'fb\',\'' + escapeHtml(n.titulo) + '\',\'' + n.id + '\',\'' + cat + '\');return false;" title="Facebook"><i class="fab fa-facebook-f"></i></a><a href="#" class="share-ig" onclick="compartirNoticia(\'ig\',\'' + escapeHtml(n.titulo) + '\',\'' + n.id + '\',\'' + cat + '\');return false;" title="Instagram"><i class="fab fa-instagram"></i></a></div>';
+                    var shareHtml = '<div class="noticia-share"><span>Compartir:</span><a href="#" class="share-wa" onclick="compartirNoticia(\'wa\',\'' + n.id + '\',\'' + cat + '\');return false;" title="WhatsApp"><i class="fab fa-whatsapp"></i></a><a href="#" class="share-tg" onclick="compartirNoticia(\'tg\',\'' + n.id + '\',\'' + cat + '\');return false;" title="Telegram"><i class="fab fa-telegram-plane"></i></a><a href="#" class="share-fb" onclick="compartirNoticia(\'fb\',\'' + n.id + '\',\'' + cat + '\');return false;" title="Facebook"><i class="fab fa-facebook-f"></i></a><a href="#" class="share-ig" onclick="compartirNoticia(\'ig\',\'' + n.id + '\',\'' + cat + '\');return false;" title="Instagram"><i class="fab fa-instagram"></i></a></div>';
                     html += '<div class="noticia-card">' + imgHtml + '<div class="noticia-body"><div class="noticia-titulo">' + escapeHtml(n.titulo) + '</div><div class="noticia-fecha"><i class="far fa-clock"></i> ' + formatearFecha(n.fecha) + editado + '</div><div class="noticia-texto">' + escapeHtml(n.contenido) + '</div></div>' + shareHtml + actionsHtml + '</div>';
                 });
                 contenedor.innerHTML = html;
@@ -3099,6 +3121,31 @@
                 if (listaVisible && API_KEY) { playlistVideos=[]; fetchVideosWithAPI(API_KEY); }
             }
         }, 300000);
+
+        // Reintentar al tocar el mensaje de error de cualquier playlist
+        document.querySelectorAll('.playlist-error').forEach(function(el) {
+            el.style.cursor = 'pointer';
+            el.title = 'Toca para reintentar';
+            el.addEventListener('click', function() {
+                var activeBox = document.querySelector('.video-box.active');
+                if (!activeBox) return;
+                var acciones = {
+                    'clasico-box': recargarClasicos,
+                    'mixes-box': recargarMixes,
+                    'variado-box': recargarVariado,
+                    'rock-box': recargarRock,
+                    'cumbias-box': recargarCumbias,
+                    'notivideos-box': recargarNotivideos,
+                    'live-box': function() {
+                        if (document.getElementById('live-playlist-section').style.display !== 'none' && API_KEY) {
+                            playlistVideos = [];
+                            fetchVideosWithAPI(API_KEY);
+                        }
+                    }
+                };
+                if (acciones[activeBox.id]) acciones[activeBox.id]();
+            });
+        });
     });
 </script>
     <script>
@@ -3227,6 +3274,7 @@
                 }
                 radioPlaying = true;
                 startRadioViz();
+                sincronizarMiniPlayer();
             }).catch(function(err) {
                 console.error('Play error:', err);
                 status.textContent = 'Error al conectar';
@@ -3245,6 +3293,7 @@
             if (btn) btn.classList.remove('playing');
             radioPlaying = false;
             stopRadioViz();
+            sincronizarMiniPlayer();
         }
     }
 
@@ -3257,6 +3306,74 @@
             conn.innerHTML = '<i class="fas fa-wifi"></i> Listo';
         }
     }, 1000);
+
+    // ====== MINI PLAYER FLOTANTE ======
+    function sincronizarMiniPlayer() {
+        var mini = document.getElementById('mini-player');
+        if (!mini) return;
+        var icon = document.getElementById('mini-play-icon');
+        if (icon) icon.className = radioPlaying ? 'fas fa-pause' : 'fas fa-play';
+        var enInicio = document.getElementById('inicio').classList.contains('active');
+        // Visible solo cuando la radio suena y el usuario navego a otra seccion
+        mini.style.display = (radioPlaying && !enInicio) ? 'flex' : 'none';
+    }
+
+    // ====== METADATA REAL DESDE AZURACAST (nowplaying) ======
+    function cargarNowPlaying() {
+        if (!window.fetch) return;
+        fetch('https://azura1.bitstreaming.net/api/nowplaying/mundolaboral', { cache: 'no-store' })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                var song = data && data.now_playing && data.now_playing.song;
+                if (!song) return;
+                var titulo = song.title || 'Mundo Laboral Radio';
+                var artista = song.artist || 'Sonando en vivo';
+                var t1 = document.getElementById('radio-track-title');
+                if (t1) t1.textContent = titulo;
+                var t2 = document.getElementById('radio-track-artist');
+                if (t2) t2.textContent = artista;
+                var mt = document.getElementById('mini-title');
+                if (mt) mt.textContent = titulo;
+                var ma = document.getElementById('mini-artist');
+                if (ma) ma.textContent = artista;
+                if (song.art) {
+                    var cover = document.getElementById('radio-cover-img');
+                    if (cover && cover.src !== song.art) {
+                        cover.onerror = function() { this.onerror = null; this.src = 'logo.jpg'; };
+                        cover.src = song.art;
+                    }
+                    var mc = document.getElementById('mini-cover');
+                    if (mc && mc.src !== song.art) {
+                        mc.onerror = function() { this.onerror = null; this.src = 'logo.jpg'; };
+                        mc.src = song.art;
+                    }
+                }
+            })
+            .catch(function() { /* mantener textos por defecto */ });
+    }
+    cargarNowPlaying();
+    setInterval(cargarNowPlaying, 30000);
+
+    // ====== VOLUMEN ARRASTRABLE ======
+    (function() {
+        var track = document.getElementById('vol-track');
+        if (!track || !window.PointerEvent) return;
+        var dragging = false;
+        function setVolFromX(clientX) {
+            var rect = track.getBoundingClientRect();
+            radioVol = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            radioAudio.volume = radioVol;
+            updateRadioVolUI();
+        }
+        track.addEventListener('pointerdown', function(e) {
+            dragging = true;
+            try { track.setPointerCapture(e.pointerId); } catch(err) {}
+            setVolFromX(e.clientX);
+        });
+        track.addEventListener('pointermove', function(e) { if (dragging) setVolFromX(e.clientX); });
+        track.addEventListener('pointerup', function() { dragging = false; });
+        track.addEventListener('pointercancel', function() { dragging = false; });
+    })();
 </script>
 
 <script>
@@ -3265,7 +3382,7 @@
   var KEY='mlr_clasificados_v1';
   function byId(id){return document.getElementById(id);}
   function leerAvisos(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
-  function guardarAvisos(items){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch(e){alert('No se pudo guardar el aviso en este navegador.');return false}}
+  function guardarAvisos(items){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch(e){toast('No se pudo guardar el aviso en este navegador.');return false}}
   function normalizarTelefono(value){return String(value||'').replace(/[^0-9+]/g,'');}
   function renderAvisos(){
     var items=leerAvisos(),lista=byId('clasificados-lista'),contador=byId('cl-contador');
@@ -3281,10 +3398,10 @@
   var form=byId('clasificado-form');
   if(form)form.addEventListener('submit',function(e){
     e.preventDefault();var titulo=byId('cl-titulo').value.trim(),telefono=normalizarTelefono(byId('cl-contacto').value),descripcion=byId('cl-descripcion').value.trim();
-    if(!titulo||!telefono||!descripcion){alert('Completa los campos obligatorios.');return;}
-    if(telefono.replace(/\D/g,'').length<7){alert('Revisa el número de contacto.');return;}
+    if(!titulo||!telefono||!descripcion){toast('Completa los campos obligatorios.');return;}
+    if(telefono.replace(/\D/g,'').length<7){toast('Revisa el número de contacto.');return;}
     var items=leerAvisos();items.push({titulo:titulo,categoria:byId('cl-categoria').value,telefono:telefono,zona:byId('cl-zona').value.trim(),descripcion:descripcion,fecha:new Date().toISOString()});
-    if(guardarAvisos(items)){form.reset();renderAvisos();alert('Aviso guardado en este dispositivo.');}
+    if(guardarAvisos(items)){form.reset();renderAvisos();toast('Aviso guardado en este dispositivo.');}
   });
   var envio=byId('com-envio-form');
   if(envio)envio.addEventListener('submit',function(e){
