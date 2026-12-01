@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content="Mundo Laboral Radio: noticias, música, información y comunidad desde Vallegrande para el mundo."/>
+    <meta name="theme-color" content="#0d0d11"/>
+    <meta property="og:title" content="Mundo Laboral Radio | Vallegrande"/>
+    <meta property="og:description" content="Escucha la radio en vivo, conoce las noticias y participa de nuestra comunidad."/>
     <title>Mundo Laboral Radio | Vallegrande 2026</title>
     <!-- VERSION MOBILE FIX V8 -->
     <link rel="icon" type="image/jpeg" href="logo.jpg"/>
@@ -1164,6 +1168,17 @@
             .radio-tech-bar { gap: 12px; }
             .tech-item { font-size: 0.6em; }
         }
+
+        /* ===== NUEVA AREA DE COMUNIDAD ===== */
+        .comunidad-hero{background:linear-gradient(125deg,#1b1b24,#111 65%,#321313);border:1px solid #3a2525;border-radius:18px;padding:30px;margin:12px 0 22px;text-align:left}
+        .comunidad-kicker{color:#ff7777;font-size:.78em;font-weight:800;letter-spacing:1.5px}
+        .comunidad-hero h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:12px 0 8px}.comunidad-hero p,.com-muted{color:#b9b9c2;line-height:1.6}
+        .comunidad-wa,.com-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:#d93636;color:#fff;border:0;border-radius:9px;padding:12px 17px;font-weight:800;text-decoration:none;cursor:pointer;margin-top:10px}
+        .comunidad-wa:hover,.com-btn:hover{background:#f04a4a}.comunidad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+        .com-card{background:#15151d;border:1px solid #30303a;border-radius:15px;padding:22px;min-width:0}.com-card h2{font-size:1.25rem;margin:0 0 10px}.com-card h2 i{color:var(--rojo);margin-right:7px}.com-wide{grid-column:1/-1}
+        .agenda-list{display:grid;gap:9px;margin:18px 0}.agenda-row{display:flex;justify-content:space-between;gap:12px;padding:12px;background:#20202a;border-radius:8px}.agenda-row b{color:#fff}.agenda-row span{color:#c4c4ce;text-align:right}.com-note{display:block;color:#888;line-height:1.5;margin-top:12px}.com-form{display:grid;gap:9px;margin-top:14px}.com-form label{font-size:.85em;color:#ddd;font-weight:650}.com-form input,.com-form textarea,.com-form select{width:100%;background:#0d0d12;color:#fff;border:1px solid #3b3b46;border-radius:8px;padding:11px;font:inherit;min-width:0}.com-form input:focus,.com-form textarea:focus,.com-form select:focus{outline:2px solid #a83a3a;border-color:#ff6666}.com-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.com-full{grid-column:1/-1}.com-local-tag{font-size:.7em;color:#ff9999;border:1px solid #733b3b;padding:6px 9px;border-radius:20px;white-space:nowrap}.com-card-head,.clasificados-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.clasificados-head{border-top:1px solid #333;margin-top:22px;padding-top:16px}.clasificados-head h3{margin:0}.clasificados-head span{color:#aaa;font-size:.85em}.clasificados-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.clasificado-item{background:#20202a;border:1px solid #363642;border-radius:10px;padding:14px;min-width:0}.clasificado-item h4{margin:0 0 7px;color:#fff}.clasificado-item p{color:#c5c5ce;line-height:1.5;margin:7px 0}.clasificado-meta{font-size:.78em;color:#ff9999}.clasificado-contacto{display:inline-block;color:#fff;background:#177c49;text-decoration:none;padding:8px 10px;border-radius:7px;margin-top:8px;font-size:.85em}.com-empty{color:#999;grid-column:1/-1;text-align:center;padding:18px;border:1px dashed #444;border-radius:9px}
+        @media(max-width:700px){.comunidad-grid{grid-template-columns:1fr}.com-wide{grid-column:auto}.comunidad-hero{padding:22px 17px}.com-form-grid,.clasificados-lista{grid-template-columns:1fr}.com-card{padding:17px}.agenda-row{flex-direction:column;gap:4px}.agenda-row span{text-align:left}.com-card-head{align-items:flex-start;flex-direction:column}}
+
     </style>
 <meta name="referrer" content="no-referrer-when-downgrade">
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -1186,6 +1201,7 @@
             <button onclick="ir('redes')" id="btn-redes">REDES</button>
             <button onclick="ir('contacto')" id="btn-contacto">CONTACTO</button>
             <button onclick="ir('explorer')" id="btn-explorer">EXPLORER</button>
+            <button onclick="ir('comunidad')" id="btn-comunidad">COMUNIDAD</button>
         </nav>
     </div>
     <div class="header-right">
@@ -1595,6 +1611,52 @@
                 <input type="text" id="c-nombre" placeholder="Tu nombre">
                 <textarea id="c-mensaje" rows="5" placeholder="Tu mensaje"></textarea>
                 <button onclick="enviarWA()" style="background:var(--rojo); color:white; border:none; padding:15px; width:100%; border-radius:8px; font-weight:bold; cursor:pointer;">ENVIAR POR WHATSAPP</button>
+            </div>
+        </div>
+
+        <div id="comunidad" class="seccion">
+            <section class="comunidad-hero">
+                <span class="comunidad-kicker"><i class="fas fa-users"></i> VALLEGRANDE PARTICIPA</span>
+                <h1>La comunidad tiene la palabra</h1>
+                <p>Un espacio para informarte, compartir actividades y estar más cerca de Mundo Laboral Radio.</p>
+                <a class="comunidad-wa" href="https://wa.me/59168785216?text=Hola%20Mundo%20Laboral%20Radio%2C%20quiero%20participar" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> PARTICIPAR POR WHATSAPP</a>
+            </section>
+            <div class="comunidad-grid">
+                <section class="com-card">
+                    <h2><i class="fas fa-calendar-week"></i> Agenda radial</h2>
+                    <p class="com-muted">Espacio para consultar la programación. Los horarios deben ser confirmados por la radio.</p>
+                    <div class="agenda-list">
+                        <div class="agenda-row"><b>Lunes a viernes</b><span>Programación y música</span></div>
+                        <div class="agenda-row"><b>Durante el día</b><span>Información y noticias</span></div>
+                        <div class="agenda-row"><b>Fines de semana</b><span>Especiales musicales</span></div>
+                    </div>
+                    <small class="com-note">Programación referencial. Próximamente se podrá publicar la grilla con horarios y nombres de programas.</small>
+                </section>
+                <section class="com-card">
+                    <h2><i class="fas fa-bullhorn"></i> Envía tu noticia o evento</h2>
+                    <p class="com-muted">Comparte una actividad, comunicado, saludo o información de interés para Vallegrande.</p>
+                    <form id="com-envio-form" class="com-form">
+                        <label for="com-tipo">¿Qué deseas compartir?</label>
+                        <select id="com-tipo"><option>Noticia comunitaria</option><option>Evento o actividad</option><option>Saludo o dedicatoria</option><option>Comunicado</option></select>
+                        <label for="com-nombre">Tu nombre</label><input id="com-nombre" maxlength="70" required placeholder="Nombre o institución" />
+                        <label for="com-detalle">Mensaje</label><textarea id="com-detalle" rows="4" maxlength="700" required placeholder="Cuéntanos los detalles..."></textarea>
+                        <button type="submit" class="com-btn"><i class="fab fa-whatsapp"></i> ENVIAR A LA RADIO</button>
+                    </form>
+                </section>
+                <section class="com-card com-wide">
+                    <div class="com-card-head"><div><h2><i class="fas fa-store"></i> Clasificados de la comunidad</h2><p class="com-muted">Publica ofertas, servicios, ventas o búsquedas locales.</p></div><span class="com-local-tag">PUBLICACIÓN LOCAL</span></div>
+                    <form id="clasificado-form" class="com-form com-form-grid">
+                        <div><label for="cl-titulo">Título del aviso</label><input id="cl-titulo" maxlength="75" required placeholder="Ej. Se ofrece servicio de..." /></div>
+                        <div><label for="cl-categoria">Categoría</label><select id="cl-categoria"><option>Servicios</option><option>Compra y venta</option><option>Empleos</option><option>Alquileres</option><option>Otros</option></select></div>
+                        <div><label for="cl-contacto">WhatsApp o teléfono</label><input id="cl-contacto" maxlength="25" required placeholder="Ej. 70000000" /></div>
+                        <div><label for="cl-zona">Zona o localidad</label><input id="cl-zona" maxlength="60" placeholder="Vallegrande / comunidad" /></div>
+                        <div class="com-full"><label for="cl-descripcion">Descripción</label><textarea id="cl-descripcion" rows="3" maxlength="350" required placeholder="Describe brevemente tu aviso"></textarea></div>
+                        <div class="com-full"><button class="com-btn" type="submit"><i class="fas fa-plus-circle"></i> PUBLICAR AVISO EN ESTE DISPOSITIVO</button></div>
+                    </form>
+                    <div class="clasificados-head"><h3>Avisos publicados</h3><span id="cl-contador">0 avisos</span></div>
+                    <div id="clasificados-lista" class="clasificados-lista"><p class="com-empty">Todavía no hay avisos. ¡Puedes ser el primero!</p></div>
+                    <small class="com-note">Los avisos se guardan solo en este navegador. Verifica la información y el contacto antes de concretar cualquier operación.</small>
+                </section>
             </div>
         </div>
 
@@ -3196,5 +3258,44 @@
         }
     }, 1000);
 </script>
+
+<script>
+(function(){
+  'use strict';
+  var KEY='mlr_clasificados_v1';
+  function byId(id){return document.getElementById(id);}
+  function leerAvisos(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+  function guardarAvisos(items){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch(e){alert('No se pudo guardar el aviso en este navegador.');return false}}
+  function normalizarTelefono(value){return String(value||'').replace(/[^0-9+]/g,'');}
+  function renderAvisos(){
+    var items=leerAvisos(),lista=byId('clasificados-lista'),contador=byId('cl-contador');
+    if(!lista)return;
+    contador.textContent=items.length+' '+(items.length===1?'aviso':'avisos');
+    if(!items.length){lista.innerHTML='<p class="com-empty">Todavía no hay avisos. ¡Puedes ser el primero!</p>';return;}
+    lista.innerHTML=items.slice().reverse().map(function(a){
+      var tel=normalizarTelefono(a.telefono),msg=encodeURIComponent('Hola, vi tu aviso en Mundo Laboral Radio: '+a.titulo);
+      return '<article class="clasificado-item"><div class="clasificado-meta">'+escapeText(a.categoria)+' · '+escapeText(a.zona||'Vallegrande')+'</div><h4>'+escapeText(a.titulo)+'</h4><p>'+escapeText(a.descripcion)+'</p><a class="clasificado-contacto" href="https://wa.me/'+tel.replace(/^\+/,'')+'?text='+msg+'" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> Contactar</a></article>';
+    }).join('');
+  }
+  function escapeText(value){return String(value||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var form=byId('clasificado-form');
+  if(form)form.addEventListener('submit',function(e){
+    e.preventDefault();var titulo=byId('cl-titulo').value.trim(),telefono=normalizarTelefono(byId('cl-contacto').value),descripcion=byId('cl-descripcion').value.trim();
+    if(!titulo||!telefono||!descripcion){alert('Completa los campos obligatorios.');return;}
+    if(telefono.replace(/\D/g,'').length<7){alert('Revisa el número de contacto.');return;}
+    var items=leerAvisos();items.push({titulo:titulo,categoria:byId('cl-categoria').value,telefono:telefono,zona:byId('cl-zona').value.trim(),descripcion:descripcion,fecha:new Date().toISOString()});
+    if(guardarAvisos(items)){form.reset();renderAvisos();alert('Aviso guardado en este dispositivo.');}
+  });
+  var envio=byId('com-envio-form');
+  if(envio)envio.addEventListener('submit',function(e){
+    e.preventDefault();var nombre=byId('com-nombre').value.trim(),detalle=byId('com-detalle').value.trim(),tipo=byId('com-tipo').value;
+    if(!nombre||!detalle)return;
+    var texto='Hola Mundo Laboral Radio. Quiero compartir una participación. Tipo: '+tipo+'. Nombre: '+nombre+'. Mensaje: '+detalle;
+    window.open('https://wa.me/59168785216?text='+encodeURIComponent(texto),'_blank','noopener');
+  });
+  renderAvisos();
+})();
+</script>
+
 </body>
 </html>
