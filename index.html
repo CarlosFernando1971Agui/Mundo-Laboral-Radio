@@ -1225,7 +1225,8 @@
         .cl-admin-meta{font-size:.78em;color:#ff9999}
         .cl-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
         .cl-admin-actions button{border:0;border-radius:7px;padding:9px 12px;color:white;font-weight:700;cursor:pointer}
-        .cl-btn-approve{background:#167a48}.cl-btn-reject{background:#a52e35}
+        .cl-admin-actions button:disabled{opacity:.6;cursor:wait}
+        .cl-btn-approve{background:#167a48}.cl-btn-reject{background:#a52e35}.cl-btn-delete{background:#6f252b}
         .cl-admin-message{color:#aaa;text-align:center;padding:15px}
         .cl-admin-error{color:#ff9a9a}
         @media(max-width:700px){.cl-admin-panel{padding:12px}.cl-admin-toolbar{align-items:flex-start}}
@@ -1730,6 +1731,7 @@
                                 <div class="cl-admin-tabs">
                                     <button type="button" class="active" data-cl-tab="pendientes">Pendientes</button>
                                     <button type="button" data-cl-tab="publicados">Publicados</button>
+                                    <button type="button" data-cl-tab="rechazados">Rechazados</button>
                                 </div>
                                 <div id="cl-admin-list" aria-live="polite"><p class="cl-admin-message">Selecciona una sección.</p></div>
                             </div>
@@ -3559,20 +3561,22 @@
   function renderAdminAvisos(items,estado){
     var list=byId('cl-admin-list');
     if(!items.length){
-      list.innerHTML='<p class="cl-admin-message">'+(estado==='pendiente'?'No hay avisos pendientes.':'Todavía no hay avisos publicados.')+'</p>';
+      var empty=estado==='pendiente'?'No hay avisos pendientes.':(estado==='aprobado'?'Todavía no hay avisos publicados.':'No hay avisos rechazados.');
+      list.innerHTML='<p class="cl-admin-message">'+empty+'</p>';
       return;
     }
     list.innerHTML=items.map(function(a){
       var fecha=a.fecha?new Date(a.fecha).toLocaleString('es-BO'):'Fecha no disponible';
       var actions=estado==='pendiente'
-        ?'<div class="cl-admin-actions"><button type="button" class="cl-btn-approve" data-cl-action="aprobado" data-cl-id="'+escapeText(a.id)+'"><i class="fas fa-check"></i> Aprobar</button><button type="button" class="cl-btn-reject" data-cl-action="rechazado" data-cl-id="'+escapeText(a.id)+'"><i class="fas fa-times"></i> Rechazar</button></div>'
+        ?'<button type="button" class="cl-btn-approve" data-cl-action="aprobado" data-cl-id="'+escapeText(a.id)+'"><i class="fas fa-check"></i> Aprobar</button><button type="button" class="cl-btn-reject" data-cl-action="rechazado" data-cl-id="'+escapeText(a.id)+'"><i class="fas fa-times"></i> Rechazar</button>'
         :'';
-      return '<article class="cl-admin-item"><div class="cl-admin-meta">'+escapeText(a.categoria)+' · '+escapeText(a.zona||'Sin zona')+' · '+escapeText(fecha)+'</div><h4>'+escapeText(a.titulo)+'</h4><p>'+escapeText(a.descripcion)+'</p><p><strong>Contacto:</strong> '+escapeText(a.telefono)+'</p><p><strong>Estado:</strong> '+escapeText(a.estado)+'</p>'+actions+'</article>';
+      actions+='<button type="button" class="cl-btn-delete" data-cl-delete="true" data-cl-id="'+escapeText(a.id)+'"><i class="fas fa-trash-alt"></i> Eliminar</button>';
+      return '<article class="cl-admin-item"><div class="cl-admin-meta">'+escapeText(a.categoria)+' · '+escapeText(a.zona||'Sin zona')+' · '+escapeText(fecha)+'</div><h4>'+escapeText(a.titulo)+'</h4><p>'+escapeText(a.descripcion)+'</p><p><strong>Contacto:</strong> '+escapeText(a.telefono)+'</p><p><strong>Estado:</strong> '+escapeText(a.estado)+'</p><div class="cl-admin-actions">'+actions+'</div></article>';
     }).join('');
   }
   function cargarAdminAvisos(tab){
     adminTab=tab||adminTab;
-    var estado=adminTab==='publicados'?'aprobado':'pendiente';
+    var estado=adminTab==='publicados'?'aprobado':(adminTab==='rechazados'?'rechazado':'pendiente');
     var list=byId('cl-admin-list');
     list.innerHTML='<p class="cl-admin-message">Cargando avisos...</p>';
     adminRequest('GET','?select=*&estado=eq.'+encodeURIComponent(estado)+'&order=fecha.desc',null,function(err,data){
@@ -3591,6 +3595,26 @@
       }
       toastMessage(estado==='aprobado'?'Aviso aprobado y publicado.':'Aviso rechazado.');
       cargarAdminAvisos('pendientes');
+      cargarAvisos();
+    });
+  }
+  function eliminarAviso(id,button){
+    if(!id)return;
+    if(!window.confirm('¿Estás seguro de que deseas eliminar definitivamente este aviso? Esta acción no se puede deshacer.'))return;
+    if(button){button.disabled=true;button.textContent='Eliminando...';}
+    adminRequest('DELETE','?id=eq.'+encodeURIComponent(id),null,function(err,data){
+      if(err){
+        toastMessage('No se pudo eliminar el aviso: '+err);
+        if(button){button.disabled=false;button.innerHTML='<i class="fas fa-trash-alt"></i> Eliminar';}
+        return;
+      }
+      if(Array.isArray(data)&&data.length===0){
+        toastMessage('Supabase no eliminó el aviso. Revisa que exista la política RLS de eliminación para el administrador.');
+        cargarAdminAvisos(adminTab);
+        return;
+      }
+      toastMessage('Aviso eliminado definitivamente.');
+      cargarAdminAvisos(adminTab);
       cargarAvisos();
     });
   }
@@ -3636,6 +3660,11 @@
   });
   var adminList=byId('cl-admin-list');
   if(adminList)adminList.addEventListener('click',function(e){
+    var deleteButton=e.target.closest('button[data-cl-delete]');
+    if(deleteButton){
+      eliminarAviso(deleteButton.getAttribute('data-cl-id'),deleteButton);
+      return;
+    }
     var button=e.target.closest('button[data-cl-action]');
     if(!button)return;
     cambiarEstado(button.getAttribute('data-cl-id'),button.getAttribute('data-cl-action'),button);
