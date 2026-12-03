@@ -1204,6 +1204,32 @@
         .agenda-list{display:grid;gap:9px;margin:18px 0}.agenda-row{display:flex;justify-content:space-between;gap:12px;padding:12px;background:#20202a;border-radius:8px}.agenda-row b{color:#fff}.agenda-row span{color:#c4c4ce;text-align:right}.com-note{display:block;color:#888;line-height:1.5;margin-top:12px}.com-form{display:grid;gap:9px;margin-top:14px}.com-form label{font-size:.85em;color:#ddd;font-weight:650}.com-form input,.com-form textarea,.com-form select{width:100%;background:#0d0d12;color:#fff;border:1px solid #3b3b46;border-radius:8px;padding:11px;font:inherit;min-width:0}.com-form input:focus,.com-form textarea:focus,.com-form select:focus{outline:2px solid #a83a3a;border-color:#ff6666}.com-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.com-full{grid-column:1/-1}.com-local-tag{font-size:.7em;color:#ff9999;border:1px solid #733b3b;padding:6px 9px;border-radius:20px;white-space:nowrap}.com-card-head,.clasificados-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.clasificados-head{border-top:1px solid #333;margin-top:22px;padding-top:16px}.clasificados-head h3{margin:0}.clasificados-head span{color:#aaa;font-size:.85em}.clasificados-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.clasificado-item{background:#20202a;border:1px solid #363642;border-radius:10px;padding:14px;min-width:0}.clasificado-item h4{margin:0 0 7px;color:#fff}.clasificado-item p{color:#c5c5ce;line-height:1.5;margin:7px 0}.clasificado-meta{font-size:.78em;color:#ff9999}.clasificado-contacto{display:inline-block;color:#fff;background:#177c49;text-decoration:none;padding:8px 10px;border-radius:7px;margin-top:8px;font-size:.85em}.com-empty{color:#999;grid-column:1/-1;text-align:center;padding:18px;border:1px dashed #444;border-radius:9px}
         @media(max-width:700px){.comunidad-grid{grid-template-columns:1fr}.com-wide{grid-column:auto}.comunidad-hero{padding:22px 17px}.com-form-grid,.clasificados-lista{grid-template-columns:1fr}.com-card{padding:17px}.agenda-row{flex-direction:column;gap:4px}.agenda-row span{text-align:left}.com-card-head{align-items:flex-start;flex-direction:column}}
 
+
+        /* ===== ADMINISTRACIÓN DE CLASIFICADOS ===== */
+        .cl-admin-tools{margin-top:22px;padding-top:18px;border-top:1px solid #383842}
+        .cl-admin-toggle{background:#222;border:1px solid #555;color:#ddd;border-radius:8px;padding:9px 13px;cursor:pointer;font-weight:700}
+        .cl-admin-toggle:hover{border-color:var(--rojo);color:#fff}
+        .cl-admin-panel{display:none;margin-top:15px;background:#101017;border:1px solid #633333;border-radius:12px;padding:18px}
+        .cl-admin-panel.active{display:block}
+        .cl-admin-login{max-width:460px;margin:12px auto}
+        .cl-admin-login label{display:block;color:#ccc;font-size:.88em;margin:10px 0 5px}
+        .cl-admin-login input{width:100%;padding:11px;background:#050508;color:#fff;border:1px solid #444;border-radius:8px}
+        .cl-admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+        .cl-admin-toolbar strong{color:#ff9999}
+        .cl-admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+        .cl-admin-tabs button{background:#292932;color:#fff;border:1px solid #444;padding:9px 13px;border-radius:7px;cursor:pointer}
+        .cl-admin-tabs button.active{background:var(--rojo);border-color:var(--rojo)}
+        .cl-admin-item{background:#20202a;border:1px solid #393943;border-radius:10px;padding:14px;margin:10px 0}
+        .cl-admin-item h4{margin:5px 0;color:#fff}
+        .cl-admin-item p{color:#ccc;line-height:1.5;margin:7px 0}
+        .cl-admin-meta{font-size:.78em;color:#ff9999}
+        .cl-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+        .cl-admin-actions button{border:0;border-radius:7px;padding:9px 12px;color:white;font-weight:700;cursor:pointer}
+        .cl-btn-approve{background:#167a48}.cl-btn-reject{background:#a52e35}
+        .cl-admin-message{color:#aaa;text-align:center;padding:15px}
+        .cl-admin-error{color:#ff9a9a}
+        @media(max-width:700px){.cl-admin-panel{padding:12px}.cl-admin-toolbar{align-items:flex-start}}
+
     </style>
 <meta name="referrer" content="no-referrer-when-downgrade">
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -1681,6 +1707,34 @@
                     <div class="clasificados-head"><h3>Avisos publicados</h3><span id="cl-contador">0 avisos</span></div>
                     <div id="clasificados-lista" class="clasificados-lista"><p class="com-empty">Todavía no hay avisos. ¡Puedes ser el primero!</p></div>
                     <small class="com-note">Los avisos enviados serán revisados por la radio antes de aparecer públicamente. Verifica la información y el contacto antes de concretar cualquier operación.</small>
+                    <div class="cl-admin-tools">
+                        <button type="button" id="cl-admin-toggle" class="cl-admin-toggle"><i class="fas fa-user-shield"></i> Administración de avisos</button>
+                        <div id="cl-admin-panel" class="cl-admin-panel">
+                            <div id="cl-admin-login-wrap" class="cl-admin-login">
+                                <h3><i class="fas fa-lock"></i> Acceso de administrador</h3>
+                                <p class="com-muted">Ingresa con la cuenta autorizada de Supabase para revisar los avisos.</p>
+                                <form id="cl-admin-login" class="com-form">
+                                    <label for="cl-admin-email">Correo electrónico</label>
+                                    <input id="cl-admin-email" type="email" autocomplete="username" required placeholder="admin@ejemplo.com">
+                                    <label for="cl-admin-password">Contraseña</label>
+                                    <input id="cl-admin-password" type="password" autocomplete="current-password" required placeholder="Contraseña de administrador">
+                                    <button class="com-btn" type="submit"><i class="fas fa-sign-in-alt"></i> INICIAR SESIÓN</button>
+                                    <div id="cl-admin-login-error" class="cl-admin-message cl-admin-error" role="alert"></div>
+                                </form>
+                            </div>
+                            <div id="cl-admin-workspace" style="display:none">
+                                <div class="cl-admin-toolbar">
+                                    <strong><i class="fas fa-user-check"></i> Sesión administrativa activa</strong>
+                                    <button type="button" id="cl-admin-logout" class="cl-admin-toggle">Cerrar sesión</button>
+                                </div>
+                                <div class="cl-admin-tabs">
+                                    <button type="button" class="active" data-cl-tab="pendientes">Pendientes</button>
+                                    <button type="button" data-cl-tab="publicados">Publicados</button>
+                                </div>
+                                <div id="cl-admin-list" aria-live="polite"><p class="cl-admin-message">Selecciona una sección.</p></div>
+                            </div>
+                        </div>
+                    </div>
                 </section>
             </div>
         </div>
@@ -3369,10 +3423,16 @@
 <script>
 (function(){
   'use strict';
-  // Proyecto Supabase exclusivo para clasificados. La configuración de noticias no se modifica.
+  // Supabase exclusivo para clasificados. Se utiliza únicamente la clave publicable.
+  // Las operaciones administrativas requieren una sesión real de Supabase Auth y están sujetas a RLS.
   var CLASIFICADOS_URL = 'https://wkfnfdnaoqfntlzcessa.supabase.co';
   var CLASIFICADOS_KEY = 'sb_publishable_7r6A6bIFA4udXDG9INB8iQ_nnP3sLxd';
   var ENDPOINT = CLASIFICADOS_URL + '/rest/v1/clasificados';
+  var AUTH_ENDPOINT = CLASIFICADOS_URL + '/auth/v1';
+  var SESSION_KEY = 'mlr_clasificados_auth_session_v1';
+  var authSession = null;
+  var adminTab = 'pendientes';
+
   function byId(id){return document.getElementById(id);}
   function normalizarTelefono(value){return String(value||'').replace(/[^0-9+]/g,'');}
   function numeroWhatsApp(value){
@@ -3380,35 +3440,82 @@
     if(n.length===8)n='591'+n;
     return n;
   }
-  function escapeText(value){return String(value||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
-  function apiRequest(method, query, body, callback){
+  function escapeText(value){
+    return String(value==null?'':value).replace(/[&<>"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function readStoredSession(){
+    try{
+      var raw=sessionStorage.getItem(SESSION_KEY);
+      if(!raw)return null;
+      var parsed=JSON.parse(raw);
+      return parsed&&parsed.access_token?parsed:null;
+    }catch(e){return null;}
+  }
+  function saveSession(session){
+    authSession=session||null;
+    try{
+      if(authSession)sessionStorage.setItem(SESSION_KEY,JSON.stringify(authSession));
+      else sessionStorage.removeItem(SESSION_KEY);
+    }catch(e){}
+  }
+  function request(url,method,token,body,callback,extraHeaders){
     var xhr=new XMLHttpRequest();
-    xhr.open(method,ENDPOINT+(query||''),true);
+    xhr.open(method,url,true);
     xhr.setRequestHeader('apikey',CLASIFICADOS_KEY);
-    xhr.setRequestHeader('Authorization','Bearer '+CLASIFICADOS_KEY);
-    xhr.setRequestHeader('Content-Type','application/json');
-    if(method==='POST')xhr.setRequestHeader('Prefer','return=minimal');
+    if(token)xhr.setRequestHeader('Authorization','Bearer '+token);
+    else xhr.setRequestHeader('Authorization','Bearer '+CLASIFICADOS_KEY);
+    if(body!==null&&body!==undefined)xhr.setRequestHeader('Content-Type','application/json');
+    if(extraHeaders)Object.keys(extraHeaders).forEach(function(k){xhr.setRequestHeader(k,extraHeaders[k]);});
     xhr.onreadystatechange=function(){
       if(xhr.readyState!==4)return;
-      if(xhr.status>=200&&xhr.status<300){
-        var data=[];
-        if(xhr.responseText){try{data=JSON.parse(xhr.responseText);}catch(e){data=[];}}
-        callback(null,data);
-      }else{
-        var message='Error HTTP '+xhr.status;
-        try{var detail=JSON.parse(xhr.responseText);message=detail.message||detail.details||detail.hint||message;}catch(e){}
-        callback(message,null);
-      }
+      var data=null;
+      if(xhr.responseText){try{data=JSON.parse(xhr.responseText);}catch(e){data=xhr.responseText;}}
+      if(xhr.status>=200&&xhr.status<300){callback(null,data,xhr.status);return;}
+      var message='Error HTTP '+xhr.status;
+      if(data&&typeof data==='object')message=data.message||data.msg||data.details||data.hint||message;
+      else if(typeof data==='string'&&data)message=data;
+      callback(message,null,xhr.status);
     };
-    xhr.onerror=function(){callback('No se pudo conectar con Supabase. Revisa tu conexión a internet.',null);};
-    xhr.send(body?JSON.stringify(body):null);
+    xhr.onerror=function(){callback('No se pudo conectar con Supabase. Revisa tu conexión a internet.',null,0);};
+    xhr.send(body===null||body===undefined?null:JSON.stringify(body));
   }
-  function mostrarError(mensaje){
-    var lista=byId('clasificados-lista');
-    if(lista)lista.innerHTML='<p class="com-empty">No se pudieron cargar los avisos. '+escapeText(mensaje)+' <button type="button" id="cl-reintentar" class="com-btn" style="margin-top:10px">Reintentar</button></p>';
-    var retry=byId('cl-reintentar');
-    if(retry)retry.addEventListener('click',cargarAvisos);
+  function publicRequest(method,query,body,callback){
+    request(ENDPOINT+(query||''),method,null,body,callback,
+      method==='POST'?{'Prefer':'return=minimal'}:{});
   }
+  function tokenRequest(path,body,callback){
+    request(AUTH_ENDPOINT+path,'POST',null,body,callback);
+  }
+  function ensureFreshSession(callback){
+    if(!authSession)authSession=readStoredSession();
+    if(!authSession){callback('Inicia sesión para continuar.');return;}
+    var expiresAt=Number(authSession.expires_at||0);
+    if(expiresAt && expiresAt>Date.now()/1000+60){callback(null);return;}
+    if(!authSession.refresh_token){saveSession(null);callback('La sesión expiró. Inicia sesión nuevamente.');return;}
+    tokenRequest('/token?grant_type=refresh_token',{refresh_token:authSession.refresh_token},function(err,data){
+      if(err||!data||!data.access_token){saveSession(null);callback(err||'No se pudo renovar la sesión.');return;}
+      data.expires_at=Date.now()/1000+Number(data.expires_in||3600);
+      saveSession(data);
+      callback(null);
+    });
+  }
+  function adminRequest(method,query,body,callback){
+    ensureFreshSession(function(sessionErr){
+      if(sessionErr){callback(sessionErr);return;}
+      request(ENDPOINT+(query||''),method,authSession.access_token,body,function(err,data,status){
+        if(status===401){saveSession(null);updateAdminView();callback('La sesión expiró. Inicia sesión nuevamente.');return;}
+        callback(err,data,status);
+      },{'Prefer':'return=representation'});
+    });
+  }
+  function toastMessage(message){
+    if(typeof toast==='function')toast(message);
+    else window.alert(message);
+  }
+
+  // Avisos visibles al público: solo estado aprobado.
   function renderAvisos(items){
     var lista=byId('clasificados-lista'),contador=byId('cl-contador');
     if(!lista)return;
@@ -3423,11 +3530,118 @@
   function cargarAvisos(){
     var lista=byId('clasificados-lista');
     if(lista)lista.innerHTML='<p class="com-empty">Cargando avisos...</p>';
-    apiRequest('GET','?select=id,titulo,categoria,telefono,zona,descripcion,fecha&estado=eq.aprobado&order=fecha.desc',null,function(err,data){
-      if(err){console.error('[Clasificados] Error al cargar:',err);mostrarError(err);return;}
+    publicRequest('GET','?select=id,titulo,categoria,telefono,zona,descripcion,fecha&estado=eq.aprobado&order=fecha.desc',null,function(err,data){
+      if(err){
+        console.error('[Clasificados] Error al cargar:',err);
+        if(lista)lista.innerHTML='<p class="com-empty">No se pudieron cargar los avisos. '+escapeText(err)+' <button type="button" id="cl-reintentar" class="com-btn" style="margin-top:10px">Reintentar</button></p>';
+        var retry=byId('cl-reintentar');if(retry)retry.addEventListener('click',cargarAvisos);
+        return;
+      }
       renderAvisos(Array.isArray(data)?data:[]);
     });
   }
+
+  // Interfaz administrativa.
+  function updateAdminView(){
+    var logged=!!(authSession&&authSession.access_token);
+    byId('cl-admin-login-wrap').style.display=logged?'none':'block';
+    byId('cl-admin-workspace').style.display=logged?'block':'none';
+    if(!logged){
+      byId('cl-admin-login-error').textContent='';
+      return;
+    }
+    cargarAdminAvisos(adminTab);
+  }
+  function abrirAdmin(){
+    byId('cl-admin-panel').classList.toggle('active');
+    if(byId('cl-admin-panel').classList.contains('active'))updateAdminView();
+  }
+  function renderAdminAvisos(items,estado){
+    var list=byId('cl-admin-list');
+    if(!items.length){
+      list.innerHTML='<p class="cl-admin-message">'+(estado==='pendiente'?'No hay avisos pendientes.':'Todavía no hay avisos publicados.')+'</p>';
+      return;
+    }
+    list.innerHTML=items.map(function(a){
+      var fecha=a.fecha?new Date(a.fecha).toLocaleString('es-BO'):'Fecha no disponible';
+      var actions=estado==='pendiente'
+        ?'<div class="cl-admin-actions"><button type="button" class="cl-btn-approve" data-cl-action="aprobado" data-cl-id="'+escapeText(a.id)+'"><i class="fas fa-check"></i> Aprobar</button><button type="button" class="cl-btn-reject" data-cl-action="rechazado" data-cl-id="'+escapeText(a.id)+'"><i class="fas fa-times"></i> Rechazar</button></div>'
+        :'';
+      return '<article class="cl-admin-item"><div class="cl-admin-meta">'+escapeText(a.categoria)+' · '+escapeText(a.zona||'Sin zona')+' · '+escapeText(fecha)+'</div><h4>'+escapeText(a.titulo)+'</h4><p>'+escapeText(a.descripcion)+'</p><p><strong>Contacto:</strong> '+escapeText(a.telefono)+'</p><p><strong>Estado:</strong> '+escapeText(a.estado)+'</p>'+actions+'</article>';
+    }).join('');
+  }
+  function cargarAdminAvisos(tab){
+    adminTab=tab||adminTab;
+    var estado=adminTab==='publicados'?'aprobado':'pendiente';
+    var list=byId('cl-admin-list');
+    list.innerHTML='<p class="cl-admin-message">Cargando avisos...</p>';
+    adminRequest('GET','?select=*&estado=eq.'+encodeURIComponent(estado)+'&order=fecha.desc',null,function(err,data){
+      if(err){list.innerHTML='<p class="cl-admin-message cl-admin-error">'+escapeText(err)+'</p>';return;}
+      renderAdminAvisos(Array.isArray(data)?data:[],estado);
+    });
+  }
+  function cambiarEstado(id,estado,button){
+    if(!id||!['aprobado','rechazado'].includes(estado))return;
+    if(button){button.disabled=true;button.textContent='Procesando...';}
+    adminRequest('PATCH','?id=eq.'+encodeURIComponent(id),{estado:estado},function(err){
+      if(err){
+        toastMessage('No se pudo actualizar el aviso: '+err);
+        if(button){button.disabled=false;button.textContent=estado==='aprobado'?'Aprobar':'Rechazar';}
+        return;
+      }
+      toastMessage(estado==='aprobado'?'Aviso aprobado y publicado.':'Aviso rechazado.');
+      cargarAdminAvisos('pendientes');
+      cargarAvisos();
+    });
+  }
+
+  var toggle=byId('cl-admin-toggle');
+  if(toggle)toggle.addEventListener('click',abrirAdmin);
+  var login=byId('cl-admin-login');
+  if(login)login.addEventListener('submit',function(e){
+    e.preventDefault();
+    var email=byId('cl-admin-email').value.trim();
+    var password=byId('cl-admin-password').value;
+    var error=byId('cl-admin-login-error');
+    var submit=login.querySelector('button[type="submit"]');
+    error.textContent='';
+    if(submit){submit.disabled=true;submit.textContent='VERIFICANDO...';}
+    tokenRequest('/token?grant_type=password',{email:email,password:password},function(err,data){
+      if(submit){submit.disabled=false;submit.innerHTML='<i class="fas fa-sign-in-alt"></i> INICIAR SESIÓN';}
+      byId('cl-admin-password').value='';
+      if(err||!data||!data.access_token){
+        error.textContent=err||'No se pudo iniciar sesión. Verifica tus datos.';
+        return;
+      }
+      data.expires_at=Date.now()/1000+Number(data.expires_in||3600);
+      saveSession(data);
+      error.textContent='';
+      updateAdminView();
+    });
+  });
+  var logout=byId('cl-admin-logout');
+  if(logout)logout.addEventListener('click',function(){
+    ensureFreshSession(function(err){
+      if(!err&&authSession)request(AUTH_ENDPOINT+'/logout','POST',authSession.access_token,null,function(){},null);
+      saveSession(null);
+      updateAdminView();
+      toastMessage('Sesión administrativa cerrada.');
+    });
+  });
+  document.querySelectorAll('[data-cl-tab]').forEach(function(button){
+    button.addEventListener('click',function(){
+      document.querySelectorAll('[data-cl-tab]').forEach(function(b){b.classList.toggle('active',b===button);});
+      cargarAdminAvisos(button.getAttribute('data-cl-tab'));
+    });
+  });
+  var adminList=byId('cl-admin-list');
+  if(adminList)adminList.addEventListener('click',function(e){
+    var button=e.target.closest('button[data-cl-action]');
+    if(!button)return;
+    cambiarEstado(button.getAttribute('data-cl-id'),button.getAttribute('data-cl-action'),button);
+  });
+
+  // Envío público: la fila queda pendiente por el valor DEFAULT de PostgreSQL.
   var form=byId('clasificado-form');
   if(form)form.addEventListener('submit',function(e){
     e.preventDefault();
@@ -3436,29 +3650,35 @@
     var descripcion=byId('cl-descripcion').value.trim();
     var categoria=byId('cl-categoria').value;
     var zona=byId('cl-zona').value.trim();
-    if(titulo.length<5||titulo.length>75){toast('El título debe tener entre 5 y 75 caracteres.');return;}
-    if(!telefono||!descripcion){toast('Completa los campos obligatorios.');return;}
-    if(telefono.replace(/\D/g,'').length<7){toast('Revisa el número de contacto.');return;}
-    if(descripcion.length<10){toast('La descripción debe tener al menos 10 caracteres.');return;}
+    if(titulo.length<5||titulo.length>75){toastMessage('El título debe tener entre 5 y 75 caracteres.');return;}
+    if(!telefono||!descripcion){toastMessage('Completa los campos obligatorios.');return;}
+    if(telefono.replace(/\D/g,'').length<7){toastMessage('Revisa el número de contacto.');return;}
+    if(descripcion.length<10){toastMessage('La descripción debe tener al menos 10 caracteres.');return;}
     var boton=form.querySelector('button[type="submit"]');
     if(boton){boton.disabled=true;boton.dataset.textoOriginal=boton.innerHTML;boton.textContent='ENVIANDO PARA REVISIÓN...';}
     var aviso={titulo:titulo,categoria:categoria,telefono:telefono,zona:zona,descripcion:descripcion};
-    // estado y fecha se asignan en PostgreSQL: pendiente y now().
-    apiRequest('POST','',aviso,function(err){
+    publicRequest('POST','',aviso,function(err){
       if(boton){boton.disabled=false;boton.innerHTML=boton.dataset.textoOriginal||'PUBLICAR AVISO PARA REVISIÓN';}
-      if(err){console.error('[Clasificados] Error al enviar:',err);toast('No se pudo enviar el aviso: '+err);return;}
+      if(err){console.error('[Clasificados] Error al enviar:',err);toastMessage('No se pudo enviar el aviso: '+err);return;}
       form.reset();
-      toast('¡Aviso enviado! Será visible después de la revisión.');
+      toastMessage('¡Aviso enviado! Será visible después de la revisión.');
       cargarAvisos();
+      if(authSession&&adminTab==='pendientes')cargarAdminAvisos('pendientes');
     });
   });
   var envio=byId('com-envio-form');
   if(envio)envio.addEventListener('submit',function(e){
-    e.preventDefault();var nombre=byId('com-nombre').value.trim(),detalle=byId('com-detalle').value.trim(),tipo=byId('com-tipo').value;
+    e.preventDefault();
+    var nombre=byId('com-nombre').value.trim(),detalle=byId('com-detalle').value.trim(),tipo=byId('com-tipo').value;
     if(!nombre||!detalle)return;
     var texto='Hola Mundo Laboral Radio. Quiero compartir una participación. Tipo: '+tipo+'. Nombre: '+nombre+'. Mensaje: '+detalle;
     window.open('https://wa.me/59168785216?text='+encodeURIComponent(texto),'_blank','noopener');
   });
+
+  authSession=readStoredSession();
+  if(authSession&&authSession.expires_at&&Number(authSession.expires_at)<Date.now()/1000){
+    // Se conserva el refresh token; la renovación ocurre al abrir el panel.
+  }
   cargarAvisos();
 })();
 </script>
