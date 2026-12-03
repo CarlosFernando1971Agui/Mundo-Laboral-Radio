@@ -3645,12 +3645,16 @@
   });
   var logout=byId('cl-admin-logout');
   if(logout)logout.addEventListener('click',function(){
-    ensureFreshSession(function(err){
-      if(!err&&authSession)request(AUTH_ENDPOINT+'/logout','POST',authSession.access_token,null,function(){},null);
-      saveSession(null);
-      updateAdminView();
-      toastMessage('Sesión administrativa cerrada.');
-    });
+    // Cerrar primero la sesión local para que el panel salga inmediatamente.
+    // La revocación remota es secundaria y no debe bloquear ni pedir credenciales.
+    var currentSession=authSession||readStoredSession();
+    var accessToken=currentSession&&currentSession.access_token;
+    saveSession(null);
+    updateAdminView();
+    toastMessage('Sesión administrativa cerrada.');
+    if(accessToken){
+      request(AUTH_ENDPOINT+'/logout','POST',accessToken,null,function(){},null);
+    }
   });
   document.querySelectorAll('[data-cl-tab]').forEach(function(button){
     button.addEventListener('click',function(){
