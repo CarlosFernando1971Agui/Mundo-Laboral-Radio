@@ -1676,11 +1676,11 @@
                         <div><label for="cl-contacto">WhatsApp o teléfono</label><input id="cl-contacto" maxlength="25" required placeholder="Ej. 70000000" /></div>
                         <div><label for="cl-zona">Zona o localidad</label><input id="cl-zona" maxlength="60" placeholder="Vallegrande / comunidad" /></div>
                         <div class="com-full"><label for="cl-descripcion">Descripción</label><textarea id="cl-descripcion" rows="3" maxlength="350" required placeholder="Describe brevemente tu aviso"></textarea></div>
-                        <div class="com-full"><button class="com-btn" type="submit"><i class="fas fa-plus-circle"></i> PUBLICAR AVISO EN ESTE DISPOSITIVO</button></div>
+                        <div class="com-full"><button class="com-btn" type="submit"><i class="fas fa-plus-circle"></i> PUBLICAR AVISO PARA REVISIÓN</button></div>
                     </form>
                     <div class="clasificados-head"><h3>Avisos publicados</h3><span id="cl-contador">0 avisos</span></div>
                     <div id="clasificados-lista" class="clasificados-lista"><p class="com-empty">Todavía no hay avisos. ¡Puedes ser el primero!</p></div>
-                    <small class="com-note">Los avisos se guardan solo en este navegador. Verifica la información y el contacto antes de concretar cualquier operación.</small>
+                    <small class="com-note">Los avisos enviados serán revisados por la radio antes de aparecer públicamente. Verifica la información y el contacto antes de concretar cualquier operación.</small>
                 </section>
             </div>
         </div>
@@ -3369,29 +3369,88 @@
 <script>
 (function(){
   'use strict';
-  var KEY='mlr_clasificados_v1';
+  // Proyecto Supabase exclusivo para clasificados. La configuración de noticias no se modifica.
+  var CLASIFICADOS_URL = 'https://wkfnfdnaoqfntlzcessa.supabase.co';
+  var CLASIFICADOS_KEY = 'sb_publishable_7r6A6bIFA4udXDG9INB8iQ_nnP3sLxd';
+  var ENDPOINT = CLASIFICADOS_URL + '/rest/v1/clasificados';
   function byId(id){return document.getElementById(id);}
-  function leerAvisos(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
-  function guardarAvisos(items){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch(e){toast('No se pudo guardar el aviso en este navegador.');return false}}
   function normalizarTelefono(value){return String(value||'').replace(/[^0-9+]/g,'');}
-  function renderAvisos(){
-    var items=leerAvisos(),lista=byId('clasificados-lista'),contador=byId('cl-contador');
+  function numeroWhatsApp(value){
+    var n=String(value||'').replace(/\D/g,'');
+    if(n.length===8)n='591'+n;
+    return n;
+  }
+  function escapeText(value){return String(value||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+  function apiRequest(method, query, body, callback){
+    var xhr=new XMLHttpRequest();
+    xhr.open(method,ENDPOINT+(query||''),true);
+    xhr.setRequestHeader('apikey',CLASIFICADOS_KEY);
+    xhr.setRequestHeader('Authorization','Bearer '+CLASIFICADOS_KEY);
+    xhr.setRequestHeader('Content-Type','application/json');
+    if(method==='POST')xhr.setRequestHeader('Prefer','return=minimal');
+    xhr.onreadystatechange=function(){
+      if(xhr.readyState!==4)return;
+      if(xhr.status>=200&&xhr.status<300){
+        var data=[];
+        if(xhr.responseText){try{data=JSON.parse(xhr.responseText);}catch(e){data=[];}}
+        callback(null,data);
+      }else{
+        var message='Error HTTP '+xhr.status;
+        try{var detail=JSON.parse(xhr.responseText);message=detail.message||detail.details||detail.hint||message;}catch(e){}
+        callback(message,null);
+      }
+    };
+    xhr.onerror=function(){callback('No se pudo conectar con Supabase. Revisa tu conexión a internet.',null);};
+    xhr.send(body?JSON.stringify(body):null);
+  }
+  function mostrarError(mensaje){
+    var lista=byId('clasificados-lista');
+    if(lista)lista.innerHTML='<p class="com-empty">No se pudieron cargar los avisos. '+escapeText(mensaje)+' <button type="button" id="cl-reintentar" class="com-btn" style="margin-top:10px">Reintentar</button></p>';
+    var retry=byId('cl-reintentar');
+    if(retry)retry.addEventListener('click',cargarAvisos);
+  }
+  function renderAvisos(items){
+    var lista=byId('clasificados-lista'),contador=byId('cl-contador');
     if(!lista)return;
-    contador.textContent=items.length+' '+(items.length===1?'aviso':'avisos');
-    if(!items.length){lista.innerHTML='<p class="com-empty">Todavía no hay avisos. ¡Puedes ser el primero!</p>';return;}
-    lista.innerHTML=items.slice().reverse().map(function(a){
-      var tel=normalizarTelefono(a.telefono),msg=encodeURIComponent('Hola, vi tu aviso en Mundo Laboral Radio: '+a.titulo);
-      return '<article class="clasificado-item"><div class="clasificado-meta">'+escapeText(a.categoria)+' · '+escapeText(a.zona||'Vallegrande')+'</div><h4>'+escapeText(a.titulo)+'</h4><p>'+escapeText(a.descripcion)+'</p><a class="clasificado-contacto" href="https://wa.me/'+tel.replace(/^\+/,'')+'?text='+msg+'" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> Contactar</a></article>';
+    if(contador)contador.textContent=items.length+' '+(items.length===1?'aviso':'avisos');
+    if(!items.length){lista.innerHTML='<p class="com-empty">Todavía no hay avisos aprobados. ¡Puedes ser el primero!</p>';return;}
+    lista.innerHTML=items.map(function(a){
+      var tel=numeroWhatsApp(a.telefono),msg=encodeURIComponent('Hola, vi tu aviso en Mundo Laboral Radio: '+a.titulo);
+      var contacto=tel?'<a class="clasificado-contacto" href="https://wa.me/'+encodeURIComponent(tel)+'?text='+msg+'" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> Contactar</a>':'';
+      return '<article class="clasificado-item"><div class="clasificado-meta">'+escapeText(a.categoria)+' · '+escapeText(a.zona||'Vallegrande')+'</div><h4>'+escapeText(a.titulo)+'</h4><p>'+escapeText(a.descripcion)+'</p>'+contacto+'</article>';
     }).join('');
   }
-  function escapeText(value){return String(value||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function cargarAvisos(){
+    var lista=byId('clasificados-lista');
+    if(lista)lista.innerHTML='<p class="com-empty">Cargando avisos...</p>';
+    apiRequest('GET','?select=id,titulo,categoria,telefono,zona,descripcion,fecha&estado=eq.aprobado&order=fecha.desc',null,function(err,data){
+      if(err){console.error('[Clasificados] Error al cargar:',err);mostrarError(err);return;}
+      renderAvisos(Array.isArray(data)?data:[]);
+    });
+  }
   var form=byId('clasificado-form');
   if(form)form.addEventListener('submit',function(e){
-    e.preventDefault();var titulo=byId('cl-titulo').value.trim(),telefono=normalizarTelefono(byId('cl-contacto').value),descripcion=byId('cl-descripcion').value.trim();
-    if(!titulo||!telefono||!descripcion){toast('Completa los campos obligatorios.');return;}
+    e.preventDefault();
+    var titulo=byId('cl-titulo').value.trim();
+    var telefono=normalizarTelefono(byId('cl-contacto').value);
+    var descripcion=byId('cl-descripcion').value.trim();
+    var categoria=byId('cl-categoria').value;
+    var zona=byId('cl-zona').value.trim();
+    if(titulo.length<5||titulo.length>75){toast('El título debe tener entre 5 y 75 caracteres.');return;}
+    if(!telefono||!descripcion){toast('Completa los campos obligatorios.');return;}
     if(telefono.replace(/\D/g,'').length<7){toast('Revisa el número de contacto.');return;}
-    var items=leerAvisos();items.push({titulo:titulo,categoria:byId('cl-categoria').value,telefono:telefono,zona:byId('cl-zona').value.trim(),descripcion:descripcion,fecha:new Date().toISOString()});
-    if(guardarAvisos(items)){form.reset();renderAvisos();toast('Aviso guardado en este dispositivo.');}
+    if(descripcion.length<10){toast('La descripción debe tener al menos 10 caracteres.');return;}
+    var boton=form.querySelector('button[type="submit"]');
+    if(boton){boton.disabled=true;boton.dataset.textoOriginal=boton.innerHTML;boton.textContent='ENVIANDO PARA REVISIÓN...';}
+    var aviso={titulo:titulo,categoria:categoria,telefono:telefono,zona:zona,descripcion:descripcion};
+    // estado y fecha se asignan en PostgreSQL: pendiente y now().
+    apiRequest('POST','',aviso,function(err){
+      if(boton){boton.disabled=false;boton.innerHTML=boton.dataset.textoOriginal||'PUBLICAR AVISO PARA REVISIÓN';}
+      if(err){console.error('[Clasificados] Error al enviar:',err);toast('No se pudo enviar el aviso: '+err);return;}
+      form.reset();
+      toast('¡Aviso enviado! Será visible después de la revisión.');
+      cargarAvisos();
+    });
   });
   var envio=byId('com-envio-form');
   if(envio)envio.addEventListener('submit',function(e){
@@ -3400,7 +3459,7 @@
     var texto='Hola Mundo Laboral Radio. Quiero compartir una participación. Tipo: '+tipo+'. Nombre: '+nombre+'. Mensaje: '+detalle;
     window.open('https://wa.me/59168785216?text='+encodeURIComponent(texto),'_blank','noopener');
   });
-  renderAvisos();
+  cargarAvisos();
 })();
 </script>
 
