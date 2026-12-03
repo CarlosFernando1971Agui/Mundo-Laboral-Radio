@@ -3336,18 +3336,8 @@
                 if (mt) mt.textContent = titulo;
                 var ma = document.getElementById('mini-artist');
                 if (ma) ma.textContent = artista;
-                if (song.art) {
-                    var cover = document.getElementById('radio-cover-img');
-                    if (cover && cover.src !== song.art) {
-                        cover.onerror = function() { this.onerror = null; this.src = 'logo.jpg'; };
-                        cover.src = song.art;
-                    }
-                    var mc = document.getElementById('mini-cover');
-                    if (mc && mc.src !== song.art) {
-                        mc.onerror = function() { this.onerror = null; this.src = 'logo.jpg'; };
-                        mc.src = song.art;
-                    }
-                }
+                // La imagen del reproductor permanece fija en logo.jpg (logo de la radio).
+                // AzuraCast se usa solo para actualizar el titulo y el artista.
             })
             .catch(function() { /* mantener textos por defecto */ });
     }
