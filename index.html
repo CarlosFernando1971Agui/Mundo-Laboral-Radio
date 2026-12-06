@@ -1409,6 +1409,72 @@
             .ctrl-play::after { animation: none !important; }
         }
 
+
+
+        /* ===== NUEVO DISEÑO: CONSOLA DE RADIO ===== */
+        .radio-console-wrap { padding: 28px 18px 34px; min-height: 0; }
+        .radio-console-card {
+            position: relative; isolation: isolate; overflow: hidden;
+            max-width: 920px; margin: 0 auto; padding: 26px 30px 18px;
+            border: 1px solid rgba(229,9,20,.55); border-radius: 24px;
+            background: linear-gradient(125deg,#17171c 0%,#09090c 58%,#211014 100%);
+            box-shadow: 0 22px 65px rgba(0,0,0,.55), 0 0 34px rgba(229,9,20,.12);
+        }
+        .radio-console-card::before { content:""; position:absolute; z-index:-1; width:340px; height:340px; right:-130px; top:-180px; border-radius:50%; background:rgba(229,9,20,.16); filter:blur(55px); }
+        .console-topline { display:flex; justify-content:space-between; align-items:center; gap:14px; padding-bottom:18px; border-bottom:1px solid rgba(255,255,255,.09); }
+        .radio-console-card .radio-live-pill { display:inline-flex; align-items:center; gap:9px; padding:8px 13px; border-radius:30px; background:rgba(229,9,20,.13); border:1px solid rgba(229,9,20,.35); color:#fff; font-size:.72rem; font-weight:800; letter-spacing:1.4px; }
+        .radio-console-card .live-dot { width:8px; height:8px; border-radius:50%; background:#ff2735; box-shadow:0 0 12px #ff2735; animation:consolePulse 1.4s infinite; }
+        .radio-console-card .radio-station-tag { color:#aaa; font-size:.72rem; letter-spacing:1.3px; }
+        .console-main { display:grid; grid-template-columns:220px minmax(0,1fr); gap:30px; align-items:center; padding:30px 8px 24px; }
+        .radio-console-card .console-artwork { width:190px; height:190px; margin:auto; }
+        .radio-console-card .radio-cover-img { width:100%; height:100%; border-radius:50%; object-fit:cover; border:5px solid #24242a; box-shadow:0 12px 35px rgba(0,0,0,.55); }
+        .radio-console-card .radio-cover-ring { inset:-10px; border:1px solid rgba(229,9,20,.7); border-radius:50%; }
+        .console-eyebrow { color:#e50914; font-size:.68rem; font-weight:800; letter-spacing:2.4px; margin-bottom:10px; }
+        .console-eyebrow span { display:inline-block; width:22px; height:2px; margin:0 8px 3px 0; background:#e50914; }
+        .radio-console-card .radio-track-meta { text-align:left; }
+        .radio-console-card .radio-track-title { color:#fff; font-size:clamp(1.3rem,3vw,2.05rem); line-height:1.18; font-weight:800; letter-spacing:-.5px; }
+        .radio-console-card .radio-track-artist { color:#aaa; font-size:.94rem; margin-top:8px; }
+        .radio-console-card #radio-viz-canvas { display:block; width:100%; height:65px; margin:14px 0 8px; opacity:.95; }
+        .radio-console-card .radio-tech-bar { display:flex; flex-wrap:wrap; gap:9px; }
+        .radio-console-card .tech-item { border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.045); color:#b9b9c0; border-radius:20px; padding:6px 10px; font-size:.68rem; }
+        .radio-console-card .tech-item.connected { color:#79d99b; border-color:rgba(80,200,120,.3); }
+        .radio-console-card .tech-item.error { color:#ff7777; }
+        .console-controls-panel { display:flex; justify-content:center; align-items:center; gap:44px; padding:17px 20px; border-radius:17px; background:rgba(0,0,0,.34); border:1px solid rgba(255,255,255,.07); }
+        .radio-console-card .radio-modern-controls { display:flex; align-items:center; justify-content:center; gap:22px; margin:0; }
+        .radio-console-card .ctrl-play { width:66px; height:66px; border:0; border-radius:50%; color:white; background:linear-gradient(145deg,#ff2938,#b9000d); box-shadow:0 0 0 7px rgba(229,9,20,.12),0 8px 24px rgba(229,9,20,.35); cursor:pointer; font-size:1.25rem; transition:transform .2s,box-shadow .2s; }
+        .radio-console-card .ctrl-play:hover { transform:scale(1.06); box-shadow:0 0 0 10px rgba(229,9,20,.13),0 10px 30px rgba(229,9,20,.45); }
+        .radio-console-card .ctrl-icon { width:42px; height:42px; border-radius:50%; color:#ddd; background:#29292f; border:1px solid #414149; cursor:pointer; }
+        .console-volume { width:min(290px,42%); }
+        .console-volume-label { color:#888; font-size:.64rem; letter-spacing:1.7px; font-weight:800; margin-bottom:10px; }
+        .radio-console-card .radio-volume-row { display:flex; align-items:center; gap:12px; margin:0; }
+        .radio-console-card .vol-track { height:5px; border-radius:8px; background:#3b3b42; flex:1; cursor:pointer; overflow:hidden; }
+        .radio-console-card .vol-fill { height:100%; width:80%; border-radius:8px; background:linear-gradient(90deg,#a9000b,#ff3442); }
+        .radio-console-card .vol-icon-small { color:#888; font-size:.78rem; }
+        .radio-console-card .radio-status-text { color:#aaa; text-align:center; font-size:.75rem; letter-spacing:1.2px; padding:15px 0 10px; }
+        .console-footer { display:flex; justify-content:center; align-items:center; gap:10px; border-top:1px solid rgba(255,255,255,.08); padding-top:14px; color:#777; font-size:.62rem; letter-spacing:1.5px; }
+        .console-footer i { color:#e50914; }
+        .console-footer span { color:#e50914; font-weight:800; }
+        @keyframes consolePulse { 50% { opacity:.45; transform:scale(.82); } }
+        @media(max-width:650px) {
+            .radio-console-wrap { padding:16px 8px 24px; }
+            .radio-console-card { padding:18px 15px 14px; border-radius:19px; }
+            .console-topline { align-items:flex-start; flex-direction:column; gap:10px; padding-bottom:14px; }
+            .radio-console-card .radio-station-tag { font-size:.62rem; }
+            .console-main { grid-template-columns:1fr; gap:18px; padding:23px 2px 18px; text-align:center; }
+            .radio-console-card .console-artwork { width:145px; height:145px; }
+            .console-eyebrow { margin-top:3px; }
+            .radio-console-card .radio-track-meta { text-align:center; }
+            .radio-console-card .radio-track-title { font-size:1.35rem; }
+            .radio-console-card .radio-track-artist { font-size:.82rem; }
+            .radio-console-card #radio-viz-canvas { height:48px; margin:10px 0 6px; }
+            .radio-console-card .radio-tech-bar { justify-content:center; gap:6px; }
+            .radio-console-card .tech-item { font-size:.61rem; padding:5px 8px; }
+            .console-controls-panel { flex-direction:column; gap:17px; padding:17px 12px; }
+            .console-volume { width:90%; }
+            .radio-console-card .ctrl-play { width:60px; height:60px; }
+            .console-footer { flex-wrap:wrap; font-size:.55rem; letter-spacing:1px; text-align:center; }
+        }
+
     </style>
 <meta name="referrer" content="no-referrer-when-downgrade">
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -1450,62 +1516,52 @@
 
     <div class="container">
         <div id="inicio" class="seccion active">
-            <div class="radio-modern-wrap">
-                <div class="radio-modern-card">
-                    <div class="radio-modern-bg"></div>
-
-                    <div class="radio-modern-header">
-                        <div class="radio-live-pill">
-                            <span class="live-dot"></span>
-                            <span>EN VIVO</span>
-                        </div>
+            <div class="radio-modern-wrap radio-console-wrap">
+                <div class="radio-modern-card radio-console-card">
+                    <div class="console-topline">
+                        <div class="radio-live-pill"><span class="live-dot"></span><span>TRANSMITIENDO EN VIVO</span></div>
                         <div class="radio-station-tag"><i class="fas fa-broadcast-tower"></i> RADIO EN LÍNEA · VALLEGRANDE</div>
                     </div>
 
-                    <div class="radio-modern-body">
-                        <div class="radio-cover-wrap">
+                    <div class="console-main">
+                        <div class="radio-cover-wrap console-artwork">
                             <div class="radio-cover-glow"></div>
                             <img src="logo.jpg" id="radio-cover-img" alt="Mundo Laboral Radio" class="radio-cover-img">
                             <div class="radio-cover-ring"></div>
                         </div>
 
-                        <div class="radio-track-meta">
-                            <div class="radio-track-title" id="radio-track-title">De Vallegrande al Mundo</div>
-                            <div class="radio-track-artist" id="radio-track-artist">Te acompañamos las 24 horas</div>
+                        <div class="console-details">
+                            <div class="console-eyebrow"><span></span> MUNDO LABORAL RADIO</div>
+                            <div class="radio-track-meta">
+                                <div class="radio-track-title" id="radio-track-title">De Vallegrande al Mundo</div>
+                                <div class="radio-track-artist" id="radio-track-artist">Te acompañamos las 24 horas</div>
+                            </div>
+                            <canvas id="radio-viz-canvas" width="400" height="80" aria-label="Visualizador de audio"></canvas>
+                            <div class="radio-tech-bar console-tech">
+                                <span class="tech-item"><i class="fas fa-signal"></i> 128 kbps</span>
+                                <span class="tech-item"><i class="fas fa-music"></i> MP3</span>
+                                <span class="tech-item" id="radio-conn-status"><i class="fas fa-wifi"></i> Conectando...</span>
+                            </div>
                         </div>
+                    </div>
 
-                        <canvas id="radio-viz-canvas" width="400" height="80"></canvas>
-
-                        <div class="radio-tech-bar">
-                            <span class="tech-item"><i class="fas fa-signal"></i> 128 kbps</span>
-                            <span class="tech-item"><i class="fas fa-music"></i> MP3</span>
-                            <span class="tech-item" id="radio-conn-status"><i class="fas fa-wifi"></i> Conectando...</span>
+                    <div class="console-controls-panel">
+                        <div class="radio-modern-controls">
+                            <button class="ctrl-icon" onclick="radioVolDown()" title="Bajar volumen" aria-label="Bajar volumen"><i class="fas fa-volume-down"></i></button>
+                            <button class="ctrl-play" id="radio-play-btn" onclick="toggleRadio()" aria-label="Reproducir o pausar la radio"><i id="radio-play-icon" class="fas fa-play"></i></button>
+                            <button class="ctrl-icon" onclick="radioVolUp()" title="Subir volumen" aria-label="Subir volumen"><i class="fas fa-volume-up"></i></button>
+                        </div>
+                        <div class="console-volume">
+                            <div class="console-volume-label"><i class="fas fa-volume-high"></i> VOLUMEN</div>
+                            <div class="radio-volume-row">
+                                <i class="fas fa-volume-off vol-icon-small"></i>
+                                <div class="vol-track" id="vol-track" onclick="radioVolClick(event)"><div class="vol-fill" id="vol-fill"></div></div>
+                                <i class="fas fa-volume-up vol-icon-small"></i>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="radio-bottom-bg">
-                        <img src="https://raw.githubusercontent.com/CarlosFernando1971Agui/Mundo-Laboral-Radio/main/radio.jpg" alt="Fondo radio">
-                    </div>
-                    <div class="radio-modern-controls">
-                        <button class="ctrl-icon" onclick="radioVolDown()" title="Bajar volumen" aria-label="Bajar volumen"><i class="fas fa-volume-down"></i></button>
-
-                        <button class="ctrl-play" id="radio-play-btn" onclick="toggleRadio()" aria-label="Reproducir o pausar la radio">
-                            <i id="radio-play-icon" class="fas fa-play"></i>
-                        </button>
-
-                        <button class="ctrl-icon" onclick="radioVolUp()" title="Subir volumen" aria-label="Subir volumen"><i class="fas fa-volume-up"></i></button>
-                    </div>
-
-                    <div class="radio-volume-row">
-                        <i class="fas fa-volume-off vol-icon-small"></i>
-                        <div class="vol-track" id="vol-track" onclick="radioVolClick(event)">
-                            <div class="vol-fill" id="vol-fill"></div>
-                        </div>
-                        <i class="fas fa-volume-up vol-icon-small"></i>
-                    </div>
-
                     <div class="radio-status-text" id="radio-status">Toca el botón para escuchar</div>
-                    <div class="radio-card-footer"><span></span> INFORMACIÓN · MÚSICA · COMPAÑÍA <span></span></div>
+                    <div class="console-footer"><i class="fas fa-globe-americas"></i> DESDE VALLEGRANDE · PARA TODO EL MUNDO <span>24 HORAS</span></div>
                 </div>
             </div>
         </div>
