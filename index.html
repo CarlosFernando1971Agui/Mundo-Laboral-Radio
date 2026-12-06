@@ -1426,6 +1426,76 @@
 .mlr-controls-row{display:grid;grid-template-columns:1fr 76px 1fr;align-items:center;gap:20px;padding:17px 12px 13px;border-top:1px solid #ffffff14}.mlr-volume-control{display:flex;align-items:center;gap:12px;color:#8c8d95;font-size:.85rem;max-width:220px;width:100%}.mlr-volume-control .vol-track{flex:1;height:5px;border-radius:8px;background:#36373e;cursor:pointer;overflow:hidden}.mlr-volume-control .vol-fill{height:100%;width:70%;background:linear-gradient(90deg,#9d0710,#f0444d);border-radius:8px}.mlr-controls-row .ctrl-play{width:70px;height:70px;border:0;border-radius:50%;background:linear-gradient(145deg,#ff3944,#bd0610);color:#fff;font-size:23px;cursor:pointer;box-shadow:0 0 0 8px #e5091419,0 8px 25px #e5091450;transition:transform .2s,box-shadow .2s}.mlr-controls-row .ctrl-play:hover{transform:scale(1.07);box-shadow:0 0 0 11px #e5091424,0 10px 30px #e5091466}.mlr-control-caption{text-align:right;color:#777982;font-size:.62rem;letter-spacing:1.5px}.mlr-player .radio-status-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.mlr-player-footer{display:flex;justify-content:space-between;gap:10px;padding-top:13px;border-top:1px solid #ffffff12;color:#6f7079;font-size:.59rem;letter-spacing:1.5px}.mlr-player-footer span:first-child{color:#e34a52;font-weight:800}
 @media(max-width:650px){.mlr-player-stage{padding:20px 9px;min-height:auto}.mlr-player{padding:18px 16px 14px;border-radius:19px}.mlr-player-top{padding-bottom:15px}.mlr-brand-lockup img{width:39px;height:39px}.mlr-brand-lockup strong{font-size:.75rem}.mlr-brand-lockup span{font-size:.55rem}.mlr-onair{font-size:.59rem;padding:7px 9px}.mlr-player-main{grid-template-columns:1fr;gap:20px;padding:22px 4px 18px}.mlr-record-area{width:min(58vw,210px)}.mlr-now{text-align:center}.mlr-eyebrow{margin-bottom:7px}.mlr-now .radio-track-title{font-size:1.35rem}.mlr-now .radio-track-artist{font-size:.83rem}#radio-viz-canvas{height:48px}.mlr-stream-meta{justify-content:center}.mlr-controls-row{grid-template-columns:1fr 64px 1fr;gap:10px;padding:16px 3px 12px}.mlr-controls-row .ctrl-play{width:62px;height:62px;font-size:20px}.mlr-volume-control{gap:7px;font-size:.75rem}.mlr-control-caption{font-size:.53rem;letter-spacing:.7px}.mlr-player-footer{font-size:.5rem;letter-spacing:.8px}}
 </style>
+
+<style id="mlr-layout-compact-fix">
+/* Mantener las dos columnas publicitarias a los lados del contenido */
+.wrapper{
+  display:flex!important;
+  align-items:flex-start;
+  justify-content:center;
+  flex-wrap:nowrap;
+  gap:14px;
+  width:100%;
+  max-width:100%;
+  padding:16px 10px;
+  box-sizing:border-box;
+}
+.wrapper > .container{
+  flex:1 1 680px;
+  width:auto;
+  max-width:760px;
+  min-width:0;
+}
+.wrapper > .banner-side{
+  flex:0 0 155px;
+  width:155px;
+  min-width:0;
+}
+.mlr-player-stage{
+  min-height:0;
+  padding:22px 8px;
+}
+.mlr-player{
+  width:min(100%,660px);
+  padding:20px 24px 14px;
+  border-radius:20px;
+}
+.mlr-player-top{padding-bottom:14px}
+.mlr-brand-lockup img{width:38px;height:38px}
+.mlr-brand-lockup strong{font-size:.76rem;letter-spacing:1.1px}
+.mlr-brand-lockup span{font-size:.55rem}
+.mlr-onair{font-size:.58rem;padding:6px 9px}
+.mlr-player-main{gap:22px;padding:22px 8px 18px}
+.mlr-record-area{width:min(100%,205px)}
+.mlr-eyebrow{font-size:.58rem;letter-spacing:2px}
+.mlr-now .radio-track-title{font-size:clamp(1.05rem,1.7vw,1.45rem);line-height:1.18}
+.mlr-now .radio-track-artist{font-size:.78rem;margin-bottom:10px}
+#radio-viz-canvas{height:48px;margin-bottom:9px}
+.mlr-stream-meta span{font-size:.55rem;padding:6px 7px}
+.mlr-controls-row{grid-template-columns:1fr 62px 1fr;gap:12px;padding:13px 8px 10px}
+.mlr-controls-row .ctrl-play{width:58px;height:58px;font-size:19px}
+.mlr-control-caption{font-size:.54rem;letter-spacing:1px}
+.mlr-player-footer{font-size:.52rem;letter-spacing:1px;padding-top:10px}
+@media(max-width:1100px){
+  .wrapper{gap:10px;padding:12px 7px}
+  .wrapper > .banner-side{flex-basis:125px;width:125px}
+  .wrapper > .container{max-width:720px}
+  .mlr-player{padding:18px 18px 12px}
+  .mlr-player-main{gap:14px}
+  .mlr-record-area{width:min(100%,175px)}
+}
+@media(max-width:760px){
+  .wrapper{flex-wrap:wrap;align-items:stretch}
+  .wrapper > .container{order:1;flex:1 1 100%;max-width:100%}
+  .wrapper > .banner-side{flex:1 1 calc(50% - 8px);width:auto;max-width:none;order:2}
+  .wrapper > .banner-side:last-of-type{order:3}
+  .mlr-player-main{grid-template-columns:1fr;gap:15px}
+  .mlr-record-area{width:min(58vw,190px)}
+  .mlr-now{text-align:center}
+  .mlr-stream-meta{justify-content:center}
+}
+</style>
+
 </head>
 <body>
 
@@ -1896,8 +1966,7 @@
                 </div>
             </div>
         </div>
-    </div>
-    </div><!-- cierre de .container: mantiene la publicidad derecha como columna lateral -->
+    </div><!-- cierre de .container -->
 
     <aside class="banner-side">
         <img src="sanmateo.jpg" class="banner-img" alt="Ad">
