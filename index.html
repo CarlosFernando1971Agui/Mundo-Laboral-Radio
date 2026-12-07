@@ -1462,14 +1462,15 @@
 #mlr-community-ticker{display:flex;align-items:center;gap:0;width:100%;min-height:42px;background:linear-gradient(90deg,#210b0d,#15151b 45%,#210b0d);border-top:1px solid #542326;border-bottom:1px solid #542326;overflow:hidden;position:relative;z-index:20}
 #mlr-community-ticker .ticker-label{flex:0 0 auto;background:#d93636;color:#fff;font-size:11px;font-weight:900;letter-spacing:.6px;padding:0 15px;align-self:stretch;display:flex;align-items:center;gap:7px;white-space:nowrap}
 #mlr-community-ticker .ticker-window{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
-#mlr-community-ticker .ticker-track{display:inline-flex;align-items:center;gap:42px;white-space:nowrap;will-change:transform;animation:mlrTickerMove 42s linear infinite;padding-left:18px}
+#mlr-community-ticker .ticker-track{display:inline-flex;align-items:center;gap:42px;white-space:nowrap;will-change:transform;animation:mlrTickerMove 65s linear infinite;padding-left:18px}
 #mlr-community-ticker:hover .ticker-track{animation-play-state:paused}
 #mlr-community-ticker .ticker-item{display:inline-flex;align-items:center;gap:9px;color:#f4f4f5;font-size:13px;text-decoration:none;white-space:nowrap}
 #mlr-community-ticker .ticker-item strong{color:#ff7777}
+#mlr-community-ticker .ticker-item .ticker-description{color:#f1e7e7;opacity:.96}
 #mlr-community-ticker .ticker-dot{color:#e50914;font-size:17px}
 #mlr-community-ticker .ticker-empty{color:#c7c7ce;font-size:12px;padding:0 16px}
-@keyframes mlrTickerMove{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-@media(max-width:600px){#mlr-community-ticker{min-height:38px}#mlr-community-ticker .ticker-label{font-size:10px;padding:0 9px}#mlr-community-ticker .ticker-item{font-size:12px}#mlr-community-ticker .ticker-track{animation-duration:34s;gap:28px}}
+@keyframes mlrTickerMove{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+@media(max-width:600px){#mlr-community-ticker{min-height:38px}#mlr-community-ticker .ticker-label{font-size:10px;padding:0 9px}#mlr-community-ticker .ticker-item{font-size:12px}#mlr-community-ticker .ticker-track{animation-duration:55s;gap:28px}}
 @media(prefers-reduced-motion:reduce){#mlr-community-ticker .ticker-track{animation:none;transform:none}}
 
 </style>
@@ -3948,7 +3949,7 @@
       return;
     }
     var piezas=items.map(function(a){
-      return '<a class="ticker-item" href="#comunidad" onclick="ir(\'comunidad\');return false;"><span class="ticker-dot">●</span><strong>'+escapeText(a.categoria||'Comunidad')+'</strong><span>'+escapeText(a.titulo||'Aviso comunitario')+'</span><span>— '+escapeText(a.zona||'Vallegrande')+'</span></a>';
+      return '<a class="ticker-item" href="#comunidad" onclick="ir(\'comunidad\');return false;"><span class="ticker-dot">●</span><strong>'+escapeText(a.categoria||'Comunidad')+'</strong><span><b>'+escapeText(a.titulo||'Aviso comunitario')+'</b></span><span class="ticker-description">'+(a.descripcion?' — '+escapeText(a.descripcion):'')+'</span><span>— '+escapeText(a.zona||'Vallegrande')+'</span></a>';
     }).join('');
     // Duplicar la secuencia permite un desplazamiento continuo sin espacios grandes.
     track.innerHTML=piezas+piezas;
