@@ -3580,9 +3580,14 @@
             });
         }, 500);
 
-        // Recarga automatica de playlists activas cada 5 minutos
+        // Recarga automatica de playlists cada 5 minutos, pero SOLO
+        // mientras el usuario esta dentro de la seccion Videos.
+        // Antes se recargaba aunque el usuario estuviera en otra seccion,
+        // reiniciando algunos reproductores y cortando el video sin aviso.
         setInterval(function() {
-            var activeBox = document.querySelector('.video-box.active');
+            var seccionVideos = document.getElementById('videos');
+            if (!seccionVideos || !seccionVideos.classList.contains('active')) return;
+            var activeBox = document.querySelector('#videos .video-box.active');
             if (!activeBox) return;
             var id = activeBox.id;
             if (id === 'clasico-box' && clasicosLoaded) recargarClasicos();
