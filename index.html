@@ -2936,7 +2936,27 @@
         if (contenedor) contenedor.classList.remove('visible');
     }
 
+    // Detiene todos los reproductores de YouTube de la seccion Videos,
+    // para impedir que quede audio en segundo plano al cambiar de categoria o seccion.
+    function detenerVideosEnSegundoPlano(excepto) {
+        var reproductores = [
+            { tipo: 'clasico', player: playerClasico },
+            { tipo: 'mixes', player: playerMixes },
+            { tipo: 'variado', player: playerVariado },
+            { tipo: 'rock', player: playerRock },
+            { tipo: 'cumbias', player: playerCumbias },
+            { tipo: 'notivideos', player: playerNotivideos },
+            { tipo: 'playlist', player: playerLive }
+        ];
+        reproductores.forEach(function(item) {
+            if (item.tipo !== excepto && item.player && typeof item.player.stopVideo === 'function') {
+                try { item.player.stopVideo(); } catch (e) { console.warn('No se pudo detener el reproductor ' + item.tipo, e); }
+            }
+        });
+    }
+
     function ir(id) {
+        if (id !== 'videos') detenerVideosEnSegundoPlano(null);
         document.querySelectorAll('.seccion').forEach(function(s) { s.classList.remove('active'); });
         document.querySelectorAll('#main-nav button').forEach(function(b) { b.classList.remove('active'); });
         document.getElementById(id).classList.add('active');
@@ -2962,6 +2982,8 @@
     }
 
     function cambiarVideo(tipo) {
+        // Al elegir otra categoria, detener el video anterior antes de mostrar el nuevo.
+        detenerVideosEnSegundoPlano(tipo);
         document.querySelectorAll('.video-box').forEach(function(v) { v.classList.remove('active'); });
         document.querySelectorAll('.sub-nav button').forEach(function(b) { b.classList.remove('active'); });
         document.getElementById(tipo + '-box').classList.add('active');
