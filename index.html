@@ -1983,6 +1983,10 @@
                         <select id="com-tipo"><option>Noticia comunitaria</option><option>Evento o actividad</option><option>Saludo o dedicatoria</option><option>Comunicado</option></select>
                         <label for="com-nombre">Tu nombre</label><input id="com-nombre" maxlength="70" required placeholder="Nombre o institución" />
                         <label for="com-detalle">Mensaje</label><textarea id="com-detalle" rows="4" maxlength="700" required placeholder="Cuéntanos los detalles..."></textarea>
+                        <label for="com-archivos">Fotografías o videos (opcional)</label>
+                        <input id="com-archivos" type="file" accept="image/*,video/*" multiple />
+                        <small class="com-note">Puedes seleccionar fotos o videos de tu dispositivo. Al continuar, elige WhatsApp en el menú para compartir y envía el contenido a Mundo Laboral Radio.</small>
+                        <div id="com-archivos-lista" class="com-note" aria-live="polite"></div>
                         <button type="submit" class="com-btn"><i class="fab fa-whatsapp"></i> ENVIAR A LA RADIO</button>
                     </form>
                 </section>
@@ -3997,12 +4001,37 @@
     });
   });
   var envio=byId('com-envio-form');
-  if(envio)envio.addEventListener('submit',function(e){
+  var campoArchivos=byId('com-archivos');
+  var listaArchivos=byId('com-archivos-lista');
+  if(campoArchivos)campoArchivos.addEventListener('change',function(){
+    var archivos=Array.from(campoArchivos.files||[]);
+    if(archivos.some(function(f){return !(/^image\//.test(f.type)||/^video\//.test(f.type));})){
+      toastMessage('Selecciona solamente fotografías o videos.');campoArchivos.value='';archivos=[];
+    }
+    if(listaArchivos)listaArchivos.textContent=archivos.length?'Archivos seleccionados: '+archivos.map(function(f){return f.name;}).join(', '):'No has seleccionado archivos.';
+  });
+  if(envio)envio.addEventListener('submit',async function(e){
     e.preventDefault();
     var nombre=byId('com-nombre').value.trim(),detalle=byId('com-detalle').value.trim(),tipo=byId('com-tipo').value;
     if(!nombre||!detalle)return;
     var texto='Hola Mundo Laboral Radio. Quiero compartir una participación. Tipo: '+tipo+'. Nombre: '+nombre+'. Mensaje: '+detalle;
-    window.open('https://wa.me/59168785216?text='+encodeURIComponent(texto),'_blank','noopener');
+    var archivos=Array.from(campoArchivos&&campoArchivos.files||[]);
+    var boton=envio.querySelector('button[type="submit"]');
+    if(archivos.length){
+      if(navigator.share&&navigator.canShare&&navigator.canShare({files:archivos})){
+        try{
+          if(boton)boton.disabled=true;
+          await navigator.share({title:'Noticia para Mundo Laboral Radio',text:texto,files:archivos});
+          toastMessage('Se abrió el menú para compartir. Selecciona WhatsApp y envía el mensaje con los archivos.');
+        }catch(err){if(err&&err.name!=='AbortError'){console.error('[Comunidad] No se pudo compartir archivos:',err);toastMessage('No se pudieron compartir los archivos. Intenta desde tu celular con WhatsApp.');}}
+        finally{if(boton)boton.disabled=false;}
+      }else{
+        window.open('https://wa.me/59168785216?text='+encodeURIComponent(texto),'_blank','noopener');
+        toastMessage('WhatsApp se abrió con el mensaje. Adjunta manualmente las fotos o videos seleccionados.');
+      }
+    }else{
+      window.open('https://wa.me/59168785216?text='+encodeURIComponent(texto),'_blank','noopener');
+    }
   });
 
   authSession=readStoredSession();
