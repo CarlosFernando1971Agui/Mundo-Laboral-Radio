@@ -1457,7 +1457,22 @@
           .cl-admin-actions button{width:100%;padding:11px}
           .cl-admin-item{padding:13px}
         }
-    </style>
+    
+/* Cinta superior con avisos aprobados de la comunidad */
+#mlr-community-ticker{display:flex;align-items:center;gap:0;width:100%;min-height:42px;background:linear-gradient(90deg,#210b0d,#15151b 45%,#210b0d);border-top:1px solid #542326;border-bottom:1px solid #542326;overflow:hidden;position:relative;z-index:20}
+#mlr-community-ticker .ticker-label{flex:0 0 auto;background:#d93636;color:#fff;font-size:11px;font-weight:900;letter-spacing:.6px;padding:0 15px;align-self:stretch;display:flex;align-items:center;gap:7px;white-space:nowrap}
+#mlr-community-ticker .ticker-window{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+#mlr-community-ticker .ticker-track{display:inline-flex;align-items:center;gap:42px;white-space:nowrap;will-change:transform;animation:mlrTickerMove 42s linear infinite;padding-left:18px}
+#mlr-community-ticker:hover .ticker-track{animation-play-state:paused}
+#mlr-community-ticker .ticker-item{display:inline-flex;align-items:center;gap:9px;color:#f4f4f5;font-size:13px;text-decoration:none;white-space:nowrap}
+#mlr-community-ticker .ticker-item strong{color:#ff7777}
+#mlr-community-ticker .ticker-dot{color:#e50914;font-size:17px}
+#mlr-community-ticker .ticker-empty{color:#c7c7ce;font-size:12px;padding:0 16px}
+@keyframes mlrTickerMove{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(max-width:600px){#mlr-community-ticker{min-height:38px}#mlr-community-ticker .ticker-label{font-size:10px;padding:0 9px}#mlr-community-ticker .ticker-item{font-size:12px}#mlr-community-ticker .ticker-track{animation-duration:34s;gap:28px}}
+@media(prefers-reduced-motion:reduce){#mlr-community-ticker .ticker-track{animation:none;transform:none}}
+
+</style>
 <meta name="referrer" content="no-referrer-when-downgrade">
 <script src="https://www.youtube.com/iframe_api"></script>
 
@@ -1627,6 +1642,11 @@
         <div class="header-reloj" id="header-reloj">--:--:--</div>
     </div>
 </header>
+
+<div id="mlr-community-ticker" aria-label="Avisos publicados por la comunidad">
+  <div class="ticker-label"><i class="fas fa-bullhorn"></i> AVISOS DE LA COMUNIDAD</div>
+  <div class="ticker-window"><div class="ticker-track" id="mlr-community-ticker-track"><span class="ticker-empty">Cargando avisos publicados...</span></div></div>
+</div>
 
 <div class="wrapper">
     <aside class="banner-side">
@@ -3918,8 +3938,26 @@
     else window.alert(message);
   }
 
+  // Cinta superior: muestra únicamente avisos aprobados/publicados de Comunidad.
+  function renderCintaComunidad(items){
+    var track=byId('mlr-community-ticker-track');
+    if(!track)return;
+    if(!Array.isArray(items)||!items.length){
+      track.innerHTML='<span class="ticker-empty">Todavía no hay avisos publicados. Visita Comunidad para participar.</span>';
+      track.style.animation='none';
+      return;
+    }
+    var piezas=items.map(function(a){
+      return '<a class="ticker-item" href="#comunidad" onclick="ir(\'comunidad\');return false;"><span class="ticker-dot">●</span><strong>'+escapeText(a.categoria||'Comunidad')+'</strong><span>'+escapeText(a.titulo||'Aviso comunitario')+'</span><span>— '+escapeText(a.zona||'Vallegrande')+'</span></a>';
+    }).join('');
+    // Duplicar la secuencia permite un desplazamiento continuo sin espacios grandes.
+    track.innerHTML=piezas+piezas;
+    track.style.animation='';
+  }
+
   // Avisos visibles al público: solo estado aprobado.
   function renderAvisos(items){
+    renderCintaComunidad(items);
     var lista=byId('clasificados-lista'),contador=byId('cl-contador');
     if(!lista)return;
     if(contador)contador.textContent=items.length+' '+(items.length===1?'aviso':'avisos');
