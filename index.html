@@ -2329,16 +2329,22 @@
 
     function handleStateChange(event, prefix, player, interval, startFn, stopFn, nextFn) {
         var icon = document.querySelector('#btn-play-' + prefix + ' i');
-        if (!icon) return;
-        if (event.data == YT.PlayerState.PLAYING) {
-            icon.className = 'fas fa-pause';
+
+        // Al terminar, avanzar exactamente una posición en la lista actual.
+        // Se procesa incluso si por algún motivo no existe el icono del botón.
+        if (event.data === YT.PlayerState.ENDED) {
+            if (icon) icon.className = 'fas fa-play';
+            stopFn();
+            nextFn();
+            return;
+        }
+
+        if (event.data === YT.PlayerState.PLAYING) {
+            if (icon) icon.className = 'fas fa-pause';
             startFn();
         } else {
-            icon.className = 'fas fa-play';
+            if (icon) icon.className = 'fas fa-play';
             stopFn();
-        }
-        if (event.data == YT.PlayerState.ENDED) {
-            nextFn();
         }
     }
 
@@ -3602,27 +3608,8 @@
             });
         }, 500);
 
-        // Recarga automatica de playlists cada 5 minutos, pero SOLO
-        // mientras el usuario esta dentro de la seccion Videos.
-        // Antes se recargaba aunque el usuario estuviera en otra seccion,
-        // reiniciando algunos reproductores y cortando el video sin aviso.
-        setInterval(function() {
-            var seccionVideos = document.getElementById('videos');
-            if (!seccionVideos || !seccionVideos.classList.contains('active')) return;
-            var activeBox = document.querySelector('#videos .video-box.active');
-            if (!activeBox) return;
-            var id = activeBox.id;
-            if (id === 'clasico-box' && clasicosLoaded) recargarClasicos();
-            else if (id === 'mixes-box' && mixesLoaded) recargarMixes();
-            else if (id === 'variado-box' && variadoLoaded) recargarVariado();
-            else if (id === 'rock-box' && rockLoaded) recargarRock();
-            else if (id === 'cumbias-box' && cumbiasLoaded) recargarCumbias();
-            else if (id === 'notivideos-box' && notivideosLoaded) recargarNotivideos();
-            else if (id === 'live-box') {
-                var listaVisible = document.getElementById('live-playlist-section').style.display !== 'none';
-                if (listaVisible && API_KEY) { playlistVideos=[]; fetchVideosWithAPI(API_KEY); }
-            }
-        }, 300000);
+        // Las listas de videos ya no se actualizan automaticamente.
+        // El usuario puede usar el boton manual debajo del reproductor.
 
         // Reintentar al tocar el mensaje de error de cualquier playlist
         document.querySelectorAll('.playlist-error').forEach(function(el) {
